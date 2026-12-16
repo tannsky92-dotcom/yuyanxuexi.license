@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>软硬融合的机器语言学习平台</title>
+<link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="styles/hardware.css">
+<link rel="stylesheet" href="styles/guide.css">
+<link rel="stylesheet" href="styles/embed.css">
+<link rel="stylesheet" href="styles/lang.css">
+<link rel="stylesheet" href="styles/codelab.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="mark">硬</div>
+    <div><b>软硬融合的机器语言学习平台</b><span>RV32I · 28 条指令 · 单步可见</span></div>
+  </div>
+  <nav class="tabs" id="topTabs">
+    <button class="tab on" data-view="guide">🌱 机器语言入门</button>
+    <button class="tab" data-view="embedGuide">🔌 嵌入式入门</button>
+    <button class="tab" data-view="lang">🧩 语言格式对照</button>
+    <button class="tab" data-view="codelab">💻 编程题库</button>
+    <button class="tab" data-view="lab">🔬 学习实验室</button>
+    <button class="tab" data-view="hardware">🔧 硬件图解</button>
+    <button class="tab" data-view="report">📊 学习报告</button>
+  </nav>
+  <div class="topright">
+    <span class="mastery">掌握度 <b id="masteryVal">62%</b></span>
+    <div class="avatar">李</div>
+  </div>
+</header>
+
+<main id="app"><!-- 由 app.js 渲染 --></main>
+
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal" hidden></div>
+
+<script src="src/rv32.js"></script>
+<script src="src/simulator.js"></script>
+<script src="src/hardware.js"></script>
+<script src="src/guide.js"></script>
+<script src="src/embed-guide.js"></script>
+<script src="src/embed-lab.js"></script>
+<script src="src/lang.js"></script>
+<script src="src/codelab-engine.js"></script>
+<script src="src/codebank-data.js"></script>
+<script src="src/codelab.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>

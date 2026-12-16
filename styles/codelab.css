@@ -1,0 +1,91 @@
+/* =========================================================================
+ * codelab.css —— 编程题库：编辑器 / 编译日志 / 运行结果 / 硬件解释
+ * ========================================================================= */
+.codelab{max-width:1240px;margin:0 auto;padding:18px 22px 70px;}
+
+.cl-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+.cl-stat{font-size:13px;color:var(--green);background:var(--green-soft);padding:6px 14px;border-radius:20px;font-weight:700;}
+
+/* 筛选 */
+.cl-filters{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px;margin-bottom:14px;}
+.clf-row{display:flex;align-items:flex-start;gap:12px;padding:5px 0;}
+.clf-row + .clf-row{border-top:1px dashed #eef2ef;}
+.clf-label{font-size:12.5px;color:var(--sub);font-weight:700;min-width:46px;padding-top:7px;}
+.clf-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.clf-chips button{border:1px solid var(--line);background:#fff;color:var(--sub);font-family:inherit;
+  font-size:12.5px;padding:6px 12px;border-radius:8px;cursor:pointer;transition:.15s;}
+.clf-chips button:hover{border-color:var(--green);color:var(--green);}
+.clf-chips button.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;}
+
+/* 主体：左侧题目 + 右侧编辑运行 */
+.cl-main{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start;}
+@media(max-width:960px){.cl-main{grid-template-columns:1fr;}}
+
+.cl-panel{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.cl-desc{padding:18px 20px;}
+.cl-desc .cl-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+.cl-desc h1{font-size:20px;color:#16251e;margin:0;}
+.cl-desc .cl-topic{font-size:12px;color:var(--sub);}
+.cl-lv{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:12px;}
+.cl-lv.easy{background:#e7f0ec;color:var(--green);}
+.cl-lv.mid{background:#fbf0e3;color:var(--orange);}
+.cl-lv.hard{background:#fdeceb;color:#c0392b;}
+.cl-desc .cl-text{font-size:14px;line-height:1.85;color:#35413b;}
+.cl-sig{margin-top:12px;background:#1e2a25;color:#b8e2cf;border-radius:8px;padding:9px 12px;
+  font-family:var(--mono);font-size:12.5px;}
+.cl-cases-t{font-size:12px;color:var(--sub);font-weight:700;margin:14px 0 7px;}
+.cl-case{background:#f7faf8;border:1px solid var(--line);border-radius:7px;padding:7px 10px;margin-bottom:5px;
+  font-family:var(--mono);font-size:11.5px;color:#35413b;}
+.cl-case b{color:var(--green);}
+.cl-hint{font-size:12px;color:#8a7040;background:#fffaf2;border:1px solid #f0dcb8;
+  border-radius:8px;padding:9px 11px;margin-top:10px;line-height:1.7;}
+
+/* 硬件解释 */
+.cl-hw{background:linear-gradient(180deg,#f4faf7,#eaf4ef);border-top:1px solid #cfe3d8;padding:14px 20px;}
+.cl-hw-t{font-size:13.5px;font-weight:800;color:var(--green);margin-bottom:6px;}
+.cl-hw-b{font-size:12.5px;line-height:1.85;color:#335447;}
+
+/* 编辑器区 */
+.cl-work{display:flex;flex-direction:column;gap:12px;}
+.cl-langbar{display:flex;align-items:center;gap:6px;}
+.cl-langbar button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 15px;
+  cursor:pointer;font-family:inherit;font-size:13px;color:var(--sub);transition:.15s;}
+.cl-langbar button:hover{border-color:var(--green);}
+.cl-langbar button.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;}
+.cl-langbar .cl-spacer{flex:1;}
+.cl-langbar .btn{font-size:12px;padding:6px 11px;}
+
+.cl-editor-wrap{background:#1e2a25;border-radius:12px;overflow:hidden;border:1px solid #2b3a33;}
+.cl-editor-bar{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;
+  background:#18221d;color:#8fb9a5;font-size:11.5px;font-family:var(--mono);}
+.cl-editor-bar .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#5aa28e;margin-right:7px;}
+textarea.cl-editor{width:100%;min-height:270px;resize:vertical;border:none;outline:none;
+  background:#1e2a25;color:#d5e8df;padding:16px 18px;
+  font-family:var(--mono);font-size:13.5px;line-height:1.7;tab-size:4;}
+.cl-actions{display:flex;gap:9px;align-items:center;}
+.cl-actions .btn.run{background:#1f6f5c;color:#fff;}
+.cl-actions .note{font-size:11.5px;color:#9aa59e;}
+
+/* 编译日志 */
+.cl-log{background:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 14px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.7;}
+.cl-log .lg-ok{color:var(--green);}
+.cl-log .lg-err{color:#c0392b;}
+.cl-log .lg-dim{color:#9aa59e;}
+
+/* 运行结果表 */
+.cl-result{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;}
+.cl-result-head{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;
+  border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:#16251e;}
+.cl-badge{font-size:12px;padding:3px 11px;border-radius:12px;font-weight:700;}
+.cl-badge.ok{background:var(--green-soft);color:var(--green);}
+.cl-badge.no{background:#fdeceb;color:#c0392b;}
+.cl-table{width:100%;border-collapse:collapse;font-size:12px;}
+.cl-table th,.cl-table td{padding:9px 13px;text-align:left;border-bottom:1px solid #eef2ef;vertical-align:top;}
+.cl-table th{background:#f7faf8;color:var(--sub);font-size:11.5px;}
+.cl-table td.mono{font-family:var(--mono);}
+.cl-table tr:last-child td{border-bottom:none;}
+.cl-pass{color:var(--green);font-weight:700;}
+.cl-fail{color:#c0392b;font-weight:700;}
+.cl-row-err{color:#c0392b;}
+.cl-empty{padding:26px;text-align:center;color:#9aa59e;font-size:13px;}
