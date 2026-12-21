@@ -45,6 +45,12 @@
       solved: {},         // problemId -> true
       result: null,
     },
+    book: {
+      step: 0,
+      chapter: 'all',
+      code: null,         // null = 显示原书代码；否则是用户改过的代码
+      result: null,       // {ok, passed, printed, err}
+    },
     programKey: 'sum',
     program: null,       // 汇编后的 [{addr,asm,enc}]
     sim: null,
@@ -207,6 +213,30 @@
     if (passAll) { cl.solved[p.id] = true; log.push({ k: 'lg-ok', t: '✓ 全部测试用例通过，本题完成！' }); }
     else log.push({ k: 'lg-err', t: '✕ 有 ' + rows.filter(r => !r.pass).length + ' 个用例未通过，请对照期望输出修改。' });
     cl.result = { compiled: true, log, rows, passAll };
+    render();
+  }
+
+  /* ================= 视图：教材例题（Python for Everybody） ================= */
+  function viewBook() {
+    return BOOK_EXAMPLES.render(state);
+  }
+
+  function runBookCode() {
+    const bk = state.book;
+    const ex = BOOK_EXAMPLES.byIndex(bk.step);
+    const editor = document.getElementById('bkEditor');
+    if (editor) bk.code = editor.value;
+    const code = bk.code !== null ? bk.code : ex.code;
+    // 把书里的脚本包进一个函数，才能交给轻量执行器运行
+    const wrapped = 'def __bookmain__():\n' + code.split('\n').map(l => '    ' + l).join('\n');
+    const compiled = CODELAB_ENGINE.compile(wrapped, 'python', '__bookmain__');
+    if (!compiled.ok) {
+      bk.result = { ok: false, err: compiled.errors.join('；') };
+      render(); return;
+    }
+    const rows = CODELAB_ENGINE.run(compiled.artifact, [{ in: [], expectPrint: ex.output }]);
+    const r = rows[0];
+    bk.result = { ok: !r.err, passed: !r.err && r.pass, printed: r.printed, err: r.err };
     render();
   }
 
@@ -452,6 +482,7 @@
       : state.view==='embedGuide' ? viewEmbedGuide()
       : state.view==='embedLab' ? viewEmbedLab()
       : state.view==='lang' ? viewLang()
+      : state.view==='book' ? viewBook()
       : state.view==='codelab' ? viewCodeLab()
       : state.view==='lab' ? viewLab()
       : state.view==='hardware' ? viewHardware() : viewReport();
@@ -579,6 +610,40 @@
       const pages = LANG.SOLO[state.langKey];
       if (state.langStep < pages.length - 1) { state.langStep++; render(); }
       else { state.langMode = 'compare'; render(); }
+    });
+    // 教材例题：章节/例题切换、编辑、运行、恢复、跳题库练习
+    const saveBookEditor = () => {
+      const ed = document.getElementById('bkEditor');
+      if (ed) state.book.code = ed.value;
+    };
+    app.querySelectorAll('[data-bkchapter]').forEach(b=>b.onclick=()=>{
+      saveBookEditor();
+      state.book.chapter = b.dataset.bkchapter;
+      const list = state.book.chapter === 'all' ? BOOK_EXAMPLES.EXAMPLES
+        : BOOK_EXAMPLES.EXAMPLES.filter(e => e.chapter === state.book.chapter);
+      if (list.length) state.book.step = BOOK_EXAMPLES.EXAMPLES.indexOf(list[0]);
+      state.book.code = null; state.book.result = null; render();
+    });
+    app.querySelectorAll('[data-bkstep]').forEach(b=>b.onclick=()=>{
+      saveBookEditor(); state.book.step = Number(b.dataset.bkstep);
+      state.book.code = null; state.book.result = null; render();
+    });
+    on('bkPrev', () => {
+      saveBookEditor(); state.book.step = Math.max(0, state.book.step - 1);
+      state.book.code = null; state.book.result = null; render();
+    });
+    on('bkNext', () => {
+      saveBookEditor(); state.book.step = Math.min(BOOK_EXAMPLES.EXAMPLES.length - 1, state.book.step + 1);
+      state.book.code = null; state.book.result = null; render();
+    });
+    on('bkRun', runBookCode);
+    on('bkReset', () => { state.book.code = null; state.book.result = null; render(); toast('已恢复原书代码'); });
+    app.querySelectorAll('[data-bkpractice]').forEach(b=>b.onclick=()=>{
+      saveBookEditor();
+      state.view = 'codelab';
+      state.code.problemId = b.dataset.bkpractice;
+      state.code.topic = 'all'; state.code.level = 0; state.code.result = null;
+      render();
     });
     // 编程题库：知识点/难度/选题/语言筛选、编辑、编译运行、重置、参考答案
     const saveEditor = () => {

@@ -16,6 +16,8 @@
       if (v === null) return 'null';
       if (v === undefined) return 'undefined';
       if (typeof v === 'number' && Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v));
+      if (v && v.__isdict) return '{' + Object.keys(v).map(function(k){ return "'" + k + "': " + fmt(v[k]); }).join(', ') + '}';
+      if (Array.isArray(v)) return '[' + v.map(fmt).join(', ') + ']';
       return String(v);
     }
     function __out(){
@@ -46,7 +48,7 @@
       return out;
     }
     function fdiv(a, b){ return Math.floor(a / b); }
-    function len(x){ return x == null ? 0 : x.length; }
+    function len(x){ if (x == null) return 0; if (x.__isdict) return Object.keys(x).length; return x.length; }
     function sum(a){ var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
     function max(){ return Math.max.apply(null, arguments); }
     function min(){ return Math.min.apply(null, arguments); }
@@ -54,6 +56,12 @@
     function str(x){ return String(x); }
     function int(x){ var n = parseInt(x, 10); return isNaN(n) ? 0 : n; }
     function float(x){ var n = parseFloat(x); return isNaN(n) ? 0 : n; }
+    function dict(){
+      var o = {};
+      Object.defineProperty(o, '__isdict', { value: true });
+      Object.defineProperty(o, 'get', { value: function(k, d){ return Object.prototype.hasOwnProperty.call(this, k) ? this[k] : d; } });
+      return o;
+    }
   `;
 
   const TYPES = 'int|long|short|float|double|char|bool|boolean|String|string|auto|void';
@@ -92,9 +100,14 @@
   function convExpr(s, lang) {
     if (lang === 'python') {
       s = s.replace(/\band\b/g, '&&').replace(/\bor\b/g, '||').replace(/\bnot\b/g, '!');
+      s = s.replace(/\bis not\b/g, '!==').replace(/\bis\b/g, '===');
       s = s.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null');
       s = s.replace(/([\w\)\]]+)\s*\/\/\s*([\w\(\[]+)/g, 'fdiv($1, $2)');
-      s = s.replace(/\blen\(([^()]*)\)/g, '$1.length');
+      // 切片 s[a:b] → s.slice(a, b)，a/b 可省略
+      s = s.replace(/([A-Za-z_]\w*)\[([^\[\]]*):([^\[\]]*)\]/g, (m, obj, a, b) => {
+        a = a.trim(); b = b.trim();
+        return obj + '.slice(' + (a || '0') + (b ? ', ' + b : '') + ')';
+      });
       s = s.replace(/\bmax\(([^()]*)\)/g, 'Math.max($1)');
       s = s.replace(/\bmin\(([^()]*)\)/g, 'Math.min($1)');
       s = s.replace(/\babs\(([^()]*)\)/g, 'Math.abs($1)');

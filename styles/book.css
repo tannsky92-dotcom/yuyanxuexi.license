@@ -1,0 +1,81 @@
+/* =========================================================================
+ * book.css —— 教材例题精讲（Python for Everybody）
+ * ========================================================================= */
+.book{max-width:1320px;margin:0 auto;padding:18px 22px 70px;}
+
+.bk-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap;}
+.bk-attr{font-size:11.5px;color:var(--sub);margin-top:5px;}
+.bk-count{font-size:13px;color:var(--green);background:var(--green-soft);padding:6px 14px;border-radius:20px;font-weight:700;}
+
+/* 章节与例题导航 */
+.bk-filters{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;display:flex;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap;}
+.bkf-label{font-size:12.5px;color:var(--sub);font-weight:700;}
+.bkf-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.bkf-chips button{border:1px solid var(--line);background:#fff;color:var(--sub);font-family:inherit;
+  font-size:12.5px;padding:6px 12px;border-radius:8px;cursor:pointer;transition:.15s;}
+.bkf-chips button:hover{border-color:var(--green);color:var(--green);}
+.bkf-chips button.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;}
+.bk-nav{margin-bottom:14px;align-items:center;}
+.bk-nav .btn{padding:5px 12px;font-size:12.5px;}
+.bk-nav .bk-dot{padding:5px 10px;font-size:12px;}
+.bk-nav .bk-dot.on{background:var(--orange);border-color:var(--orange);}
+
+/* 主体两栏 */
+.bk-main{display:grid;grid-template-columns:1fr 420px;gap:14px;align-items:start;}
+@media(max-width:1040px){.bk-main{grid-template-columns:1fr;}}
+.bk-left,.bk-right{display:flex;flex-direction:column;gap:14px;min-width:0;}
+
+.bk-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;overflow:hidden;}
+.bk-card.sticky{position:sticky;top:12px;}
+.bk-card h1{font-size:21px;line-height:1.4;color:#16251e;margin:9px 0;}
+.bk-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--sub);}
+.bk-meta span{background:#f4f7f5;border:1px solid var(--line);padding:3px 9px;border-radius:12px;}
+.bk-tag{display:inline-block;font-size:12px;font-weight:700;color:var(--orange);background:var(--orange-soft);padding:3px 10px;border-radius:12px;}
+
+.bk-h{font-size:13px;font-weight:700;color:var(--sub);letter-spacing:.3px;margin:2px 0 9px;display:flex;justify-content:space-between;gap:10px;}
+.bk-h span{font-weight:400;color:#9aa59e;font-size:11.5px;}
+.bk-card .bk-h:not(:first-child){margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);}
+
+/* 代码与输出 */
+.bk-code{font-family:var(--mono);font-size:13px;line-height:1.75;background:#f7f9f7;border:1px solid var(--line);
+  border-radius:9px;padding:12px 14px;overflow:auto;white-space:pre;color:#23302a;}
+.bk-code.out{background:#f2f7f4;color:var(--green-d);font-weight:700;min-height:34px;}
+.bk-kw{color:#7a4a9c;font-weight:700;}
+.bk-str{color:#b5651d;}
+.bk-num{color:#1f6f5c;}
+.bk-cm{color:#9aa59e;font-style:italic;}
+
+/* 讲解文字 */
+.bk-text{font-size:13.5px;line-height:2;color:#38443e;}
+.bk-text b{color:var(--green-d);}
+.bk-text code{font-family:var(--mono);font-size:12.5px;background:#f1f5f2;color:#a6521f;
+  padding:1px 5px;border-radius:4px;word-break:break-all;}
+.bk-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.bk-chip{display:flex;flex-direction:column;gap:1px;background:var(--green-soft);border:1px solid #cfe1d7;
+  border-radius:9px;padding:6px 11px;}
+.bk-chip b{font-size:12px;color:var(--green-d);}
+.bk-chip i{font-size:11px;color:var(--sub);font-style:normal;}
+
+/* 编辑器与运行结果 */
+.bk-editor{width:100%;height:250px;resize:vertical;font-family:var(--mono);font-size:13px;line-height:1.7;
+  color:#23302a;background:#fbfcfa;border:1px solid var(--line);border-radius:9px;padding:12px 14px;outline:none;}
+.bk-editor:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(31,111,92,.09);}
+.bk-actions{display:flex;gap:8px;margin-top:10px;}
+.bk-actions .btn{flex:1;}
+.bk-result{margin-top:12px;min-height:70px;}
+.bk-empty{font-size:12.5px;line-height:1.8;color:#9aa59e;text-align:center;padding:16px 8px;
+  border:1px dashed var(--line);border-radius:9px;background:#fbfcfa;}
+.bk-out{border:1px solid var(--line);border-radius:9px;overflow:hidden;}
+.bk-out-head{padding:8px 12px;font-size:13px;}
+.bk-out.ok .bk-out-head{background:var(--green-soft);color:var(--green-d);}
+.bk-out.no .bk-out-head{background:var(--orange-soft);color:#a6521f;}
+.bk-out.err .bk-out-head{background:#f9e9e5;color:#a33;}
+.bk-out.err>div:last-child{padding:9px 12px;font-size:12px;color:#a33;font-family:var(--mono);}
+.bk-io{display:flex;gap:10px;padding:7px 12px;border-top:1px solid var(--line);align-items:flex-start;}
+.bk-io>span{font-size:11.5px;color:var(--sub);min-width:56px;padding-top:3px;}
+.bk-io pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all;
+  color:#23302a;background:#f7f9f7;border-radius:6px;padding:5px 8px;flex:1;margin:0;}
+.bk-practice{width:100%;margin-top:12px;border:1px solid var(--green);background:var(--green);color:#fff;
+  font-family:inherit;font-size:13px;font-weight:700;padding:9px;border-radius:9px;cursor:pointer;transition:.15s;}
+.bk-practice:hover{background:var(--green-d);}
+.bk-note{font-size:11.5px;line-height:1.8;color:#9aa59e;margin-top:12px;}
