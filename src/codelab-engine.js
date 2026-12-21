@@ -48,7 +48,7 @@
       return out;
     }
     function fdiv(a, b){ return Math.floor(a / b); }
-    function len(x){ if (x == null) return 0; if (x.__isdict) return Object.keys(x).length; return x.length; }
+    function len(x){ if (x == null) return 0; if (typeof x === 'object' && !Array.isArray(x)) return Object.keys(x).length; return x.length; }
     function sum(a){ var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return s; }
     function max(){ return Math.max.apply(null, arguments); }
     function min(){ return Math.min.apply(null, arguments); }
@@ -62,6 +62,7 @@
       Object.defineProperty(o, 'get', { value: function(k, d){ return Object.prototype.hasOwnProperty.call(this, k) ? this[k] : d; } });
       return o;
     }
+    function __keys(x){ return (x && typeof x === 'object' && !Array.isArray(x)) ? Object.keys(x) : x; }
   `;
 
   const TYPES = 'int|long|short|float|double|char|bool|boolean|String|string|auto|void';
@@ -99,6 +100,17 @@
   /* ---------- 表达式转换 ---------- */
   function convExpr(s, lang) {
     if (lang === 'python') {
+      // f-string → 模板字符串
+      s = s.replace(/\bf(["'])(.*?)\1/g, (m, q, inner) => '`' + inner.replace(/\{([^}]+)\}/g, '${$1}') + '`');
+      // Python 字符串重复 'x' * n → 'x'.repeat(n)（JS 里 * 会把字符串转成数字）
+      s = s.replace(/(['"])((?:\\.|(?!\1)[^\\])*)\1\s*\*\s*(\((?:[^()]|\([^()]*\))*\)|[\w.]+)/g,
+        (m, q, inner, n) => q + inner + q + '.repeat(' + n + ')');
+      // 先保护字符串字面量，避免把 'and' 这类文本里的单词当关键字替换
+      const strs = [];
+      s = s.replace(/(['"`])(?:\\.|(?!\1)[^\\])*\1/g, m => {
+        strs.push(m);
+        return '\u0001' + (strs.length - 1) + '\u0001';
+      });
       s = s.replace(/\band\b/g, '&&').replace(/\bor\b/g, '||').replace(/\bnot\b/g, '!');
       s = s.replace(/\bis not\b/g, '!==').replace(/\bis\b/g, '===');
       s = s.replace(/\bTrue\b/g, 'true').replace(/\bFalse\b/g, 'false').replace(/\bNone\b/g, 'null');
@@ -114,7 +126,8 @@
       s = s.replace(/\bstr\(/g, 'String(').replace(/\bint\(/g, 'parseInt(').replace(/\bfloat\(/g, 'parseFloat(');
       s = s.replace(/\.append\(/g, '.push(');
       s = s.replace(/\bprint\((.*)\)\s*$/, '__out($1)');
-      s = s.replace(/\bf(["'])(.*?)\1/g, (m, q, inner) => '`' + inner.replace(/\{([^}]+)\}/g, '${$1}') + '`');
+      // 还原被保护的字符串
+      s = s.replace(/\u0001(\d+)\u0001/g, (m, i) => strs[Number(i)]);
     } else {
       s = s.replace(/\bprintf\s*\(/, '__printf(');
       s = s.replace(/\btrue\b/g, 'true').replace(/\bfalse\b/g, 'false');
@@ -137,7 +150,10 @@
       return `for (var ${m[1]} = ${convExpr(init, 'python')}; ${m[1]} < ${convExpr(lim, 'python')}; ${m[1]} += ${convExpr(step, 'python')}) {`;
     }
     if ((m = content.match(/^for\s+(\w+)\s+in\s+(.+?)\s*:\s*$/))) {
-      return `for (var ${m[1]} of ${convExpr(m[2], 'python')}) {`;
+      const expr = convExpr(m[2], 'python');
+      // 遍历字典时 Python 遍历的是键，JS 的 for...of 不能直接遍历普通对象
+      const iter = /^\w+$/.test(m[2]) ? `__keys(${expr})` : expr;
+      return `for (var ${m[1]} of ${iter}) {`;
     }
     if ((m = content.match(/^if\s+(.+?)\s*:\s*$/))) return `if (${convExpr(m[1], 'python')}) {`;
     if ((m = content.match(/^elif\s+(.+?)\s*:\s*$/))) return `} else if (${convExpr(m[1], 'python')}) {`;

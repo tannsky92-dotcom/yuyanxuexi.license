@@ -51,6 +51,14 @@
       code: null,         // null = 显示原书代码；否则是用户改过的代码
       result: null,       // {ok, passed, printed, err}
     },
+    autoBank: {
+      mode: 'questions',  // questions | programs | runnable
+      chapter: 'all',     // 'all' 或章节号
+      shown: {},          // 题号 -> true（展开官方答案）
+      runId: AUTO_BANK_RUNNABLE.RUNNABLE[0].id,
+      codes: {},          // 练习 id -> 用户代码
+      result: null,
+    },
     programKey: 'sum',
     program: null,       // 汇编后的 [{addr,asm,enc}]
     sim: null,
@@ -237,6 +245,27 @@
     const rows = CODELAB_ENGINE.run(compiled.artifact, [{ in: [], expectPrint: ex.output }]);
     const r = rows[0];
     bk.result = { ok: !r.err, passed: !r.err && r.pass, printed: r.printed, err: r.err };
+    render();
+  }
+
+  /* ================= 视图：自动化题库（Automate the Boring Stuff 3e） ================= */
+  function viewAutoBank() {
+    return AUTO_BANK_VIEW.render(state);
+  }
+
+  function runAutoBank() {
+    const ab = state.autoBank;
+    const p = AUTO_BANK_VIEW.runById(ab.runId);
+    const editor = document.getElementById('abEditor');
+    if (editor) ab.codes[p.id] = editor.value;
+    const code = ab.codes[p.id] !== undefined ? ab.codes[p.id] : p.starter;
+    const compiled = CODELAB_ENGINE.compile(code, 'python', p.fn);
+    if (!compiled.ok) {
+      ab.result = { compiled: false, errors: compiled.errors };
+      render(); return;
+    }
+    const rows = CODELAB_ENGINE.run(compiled.artifact, p.cases);
+    ab.result = { compiled: true, rows, passAll: rows.every(r => r.pass) };
     render();
   }
 
@@ -483,6 +512,7 @@
       : state.view==='embedLab' ? viewEmbedLab()
       : state.view==='lang' ? viewLang()
       : state.view==='book' ? viewBook()
+      : state.view==='autoBank' ? viewAutoBank()
       : state.view==='codelab' ? viewCodeLab()
       : state.view==='lab' ? viewLab()
       : state.view==='hardware' ? viewHardware() : viewReport();
@@ -644,6 +674,34 @@
       state.code.problemId = b.dataset.bkpractice;
       state.code.topic = 'all'; state.code.level = 0; state.code.result = null;
       render();
+    });
+    // 自动化题库：模式/章节切换、答案展开、练习切换、编辑、运行、重置、参考答案
+    const saveAutoEditor = () => {
+      const ed = document.getElementById('abEditor');
+      if (ed) state.autoBank.codes[state.autoBank.runId] = ed.value;
+    };
+    app.querySelectorAll('[data-abmode]').forEach(b=>b.onclick=()=>{
+      saveAutoEditor(); state.autoBank.mode = b.dataset.abmode; state.autoBank.result = null; render();
+    });
+    app.querySelectorAll('[data-abchapter]').forEach(b=>b.onclick=()=>{
+      saveAutoEditor(); state.autoBank.chapter = b.dataset.abchapter; state.autoBank.result = null; render();
+    });
+    app.querySelectorAll('[data-abq]').forEach(b=>b.onclick=()=>{
+      const k = b.dataset.abq;
+      state.autoBank.shown[k] = !state.autoBank.shown[k]; render();
+    });
+    app.querySelectorAll('[data-abrun]').forEach(b=>b.onclick=()=>{
+      saveAutoEditor(); state.autoBank.runId = b.dataset.abrun; state.autoBank.result = null; render();
+    });
+    on('abRun', runAutoBank);
+    on('abReset', () => {
+      delete state.autoBank.codes[state.autoBank.runId];
+      state.autoBank.result = null; render(); toast('已重置为起始代码');
+    });
+    on('abSolution', () => {
+      const p = AUTO_BANK_VIEW.runById(state.autoBank.runId);
+      state.autoBank.codes[p.id] = p.solution;
+      state.autoBank.result = null; render(); toast('已填入参考答案，可点运行验证');
     });
     // 编程题库：知识点/难度/选题/语言筛选、编辑、编译运行、重置、参考答案
     const saveEditor = () => {
