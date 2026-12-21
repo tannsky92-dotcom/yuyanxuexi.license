@@ -43,8 +43,8 @@
       }).join('');
       const extras = c.extra.map(x => `<div class="ab-extra">🌟 拓展：${nl(x)}</div>`).join('');
       return `<div class="ab-chapter">
-        <div class="ab-ch-head"><span class="ab-ch-num">CH ${c.num}</span>
-          <b>${esc(c.zh)}</b><span class="ab-ch-en">${esc(c.title)}</span><span class="ab-ch-cnt">${c.questions.length} 题</span></div>
+        <div class="ab-ch-head"><span class="ab-ch-num">第 ${c.num} 章</span>
+          <b>${esc(c.zh)}</b><span class="ab-ch-cnt">${c.questions.length} 题</span></div>
         <div class="ab-ch-hw">⚙️ ${esc(c.hw)}</div>
         <div class="ab-qs">${qs}</div>${extras}
       </div>`;
@@ -57,14 +57,14 @@
     if (!shown.length) return `<div class="ab-empty">本章节没有编程项目，试试其它章节。</div>`;
     return shown.map(c => {
       const ps = c.programs.map(p => `<div class="ab-prog">
-        <div class="ab-prog-head"><b>${esc(p.zh)}</b><span>${esc(p.title)}</span></div>
+        <div class="ab-prog-head"><b>${esc(p.zh)}</b></div>
         <div class="ab-prog-desc">${nl(p.desc)}</div>
         <div class="ab-prog-hw">⚙️ ${esc(p.hw)}</div>
       </div>`).join('');
       const ideas = c.ideas.length ? `<div class="ab-ideas"><b>💡 拓展思路（${c.ideas.length}）</b>${c.ideas.map(i => `<div>· ${nl(i)}</div>`).join('')}</div>` : '';
       return `<div class="ab-chapter">
-        <div class="ab-ch-head"><span class="ab-ch-num">CH ${c.num}</span>
-          <b>${esc(c.zh)}</b><span class="ab-ch-en">${esc(c.title)}</span><span class="ab-ch-cnt">${c.programs.length} 个项目</span></div>
+        <div class="ab-ch-head"><span class="ab-ch-num">第 ${c.num} 章</span>
+          <b>${esc(c.zh)}</b><span class="ab-ch-cnt">${c.programs.length} 个项目</span></div>
         <div class="ab-qs">${ps}${ideas}</div>
       </div>`;
     }).join('');
@@ -125,8 +125,8 @@
 
     return `<div class="auto-bank">
       <div class="ab-top">
-        <div><span class="guide-kicker">📝 自动化题库 · Automate the Boring Stuff 3e</span>
-          <div class="ab-attr">原题与答案：${esc(attr.author)} · ${esc(attr.license)} ·
+        <div><span class="guide-kicker">📝 自动化题库 · 用 Python 自动化枯燥工作（第三版）</span>
+          <div class="ab-attr">题目与答案：${esc(attr.author)} · ${esc(attr.license)} ·
             <a href="${attr.licenseUrl}" target="_blank" rel="noopener">授权条款</a> ·
             <a href="${attr.source}" target="_blank" rel="noopener">原书在线版</a></div>
           <div class="ab-attr">${esc(attr.note)}</div></div>

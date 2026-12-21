@@ -13,7 +13,7 @@
 
   const RUNNABLE = [
     ex({
-      id: 'collatz', chapter: 4, source: 'Project 1: The Collatz Sequence',
+      id: 'collatz', chapter: 4, source: '项目 1：考拉兹序列',
       title: '考拉兹序列步数', fn: 'collatzSteps', params: ['n'],
       desc: '从 n 开始：偶数除以 2，奇数乘 3 加 1，直到变成 1。返回一共走了几步（n=1 时返回 0）。',
       hint: '用 while n != 1 循环，内部用 n % 2 判断奇偶；Python 整除用 //。',
@@ -30,7 +30,7 @@
       cases: [{ in: [1], expect: 0 }, { in: [3], expect: 7 }, { in: [6], expect: 8 }, { in: [16], expect: 4 }],
     }),
     ex({
-      id: 'comma', chapter: 6, source: 'Project 1: Comma Code',
+      id: 'comma', chapter: 6, source: '项目 1：逗号分隔列表',
       title: '逗号分隔列表', fn: 'commaCode', params: ['a'],
       desc: '给定字符串列表，返回用逗号连接的句子，最后两项之间用 and。空列表返回空串，单项直接返回该项。',
       hint: '先处理长度 0 和 1；再用 for i in range(len(a) - 1) 拼前 n-1 项，最后拼 and 和最后一项。',
@@ -51,7 +51,7 @@
       ],
     }),
     ex({
-      id: 'chess', chapter: 7, source: 'Project 1: Chess Dictionary Validator',
+      id: 'chess', chapter: 7, source: '项目 1：国际象棋字典校验',
       title: '国际象棋字典校验', fn: 'chessValid', params: ['d'],
       desc: '给定棋盘字典（键如 1a、2b … 8h，值为棋子）。若有 8 个键且每个值都是 wp 或 bp，返回 1，否则返回 0。',
       hint: '先看 len(d) 是否为 8；再用 for k in d 遍历键，检查每个 d[k]。',
@@ -70,7 +70,7 @@
       ],
     }),
     ex({
-      id: 'inventory', chapter: 7, source: 'Project 2: Fantasy Game Inventory',
+      id: 'inventory', chapter: 7, source: '项目 2：奇幻游戏物品清单',
       title: '奇幻游戏物品清单', fn: 'addGold', params: ['inv'],
       desc: '给定物品字典，往里加上 50 个金币（键 gold），返回更新后的字典。',
       hint: '直接 inv["gold"] = 50 即可；Python 字典可原地增改。',
@@ -84,7 +84,7 @@
       ],
     }),
     ex({
-      id: 'loot', chapter: 7, source: 'Project 3: List-to-Dictionary Loot Conversion',
+      id: 'loot', chapter: 7, source: '项目 3：列表转字典战利品',
       title: '列表转字典战利品', fn: 'countLoot', params: ['loot'],
       desc: '给定战利品名称列表，返回字典，键是名称，值是出现次数。',
       hint: '用 d.get(item, 0) + 1 这个经典套路， book 里也用过它统计字母。',
@@ -100,7 +100,7 @@
       ],
     }),
     ex({
-      id: 'table', chapter: 8, source: 'Project: Table Printer',
+      id: 'table', chapter: 8, source: '项目：表格打印',
       title: '表格打印', fn: 'tablePrinter', params: ['rows'],
       desc: '给定二维字符串列表（每行是一行单元格），返回对齐后的表格文本：每列按该列最长字符串右对齐，列间一个空格，行末换行。',
       hint: '先对每一列求最大宽度，再对每行每列用 len() 算需要补的空格数。',
@@ -126,7 +126,7 @@
       ],
     }),
     ex({
-      id: 'password', chapter: 9, source: 'Practice Program: Strong Password Detection',
+      id: 'password', chapter: 9, source: '练习程序：强密码检测',
       title: '强密码检测', fn: 'strongPassword', params: ['s'],
       desc: '密码至少 8 位，且同时含大写字母、小写字母和数字时返回 1，否则返回 0。（本平台改用逐字符判断，不需要正则库。）',
       hint: '用 len(s) 查长度；用 c >= "A" and c <= "Z" 这类字符区间判断类别。',
@@ -155,7 +155,7 @@
       ],
     }),
     ex({
-      id: 'vowels', chapter: 8, source: 'Practice Program: Looping and Counting',
+      id: 'vowels', chapter: 8, source: '练习程序：循环与计数',
       title: '数元音字母', fn: 'countVowels', params: ['s'],
       desc: '返回字符串 s 中元音字母 a/e/i/o/u 的总个数（不区分大小写可先统一，本例只统计小写）。',
       hint: 'for c in s 逐个取字符，再用多个 or 判断是不是元音。',
@@ -169,7 +169,7 @@
       cases: [{ in: ['banana'], expect: 3 }, { in: ['Python'], expect: 1 }, { in: [''], expect: 0 }],
     }),
     ex({
-      id: 'pig', chapter: 8, source: 'Practice Program: Pig Latin',
+      id: 'pig', chapter: 8, source: '练习程序：Pig Latin 变体',
       title: 'Pig Latin 变体', fn: 'pigLatin', params: ['w'],
       desc: '若单词以元音开头，返回原词加 way；否则把首字母移到末尾再加 ay。空串返回空串。',
       hint: '用 w[0] 取首字母，用 w[1:] 取剩下的部分（切片）。',
@@ -184,7 +184,7 @@
       cases: [{ in: ['python'], expect: 'ythonpay' }, { in: ['apple'], expect: 'appleway' }, { in: [''], expect: '' }],
     }),
     ex({
-      id: 'prime', chapter: 4, source: 'Practice Program: Prime Check',
+      id: 'prime', chapter: 4, source: '练习程序：质数判断',
       title: '判断质数', fn: 'isPrime', params: ['n'],
       desc: 'n 是质数返回 1，否则返回 0。质数大于 1，且除了 1 和自身外没有别的因子。',
       hint: '只需试除到 d*d <= n；一旦发现能整除就返回 0。',
@@ -201,7 +201,7 @@
       cases: [{ in: [2], expect: 1 }, { in: [1], expect: 0 }, { in: [9], expect: 0 }, { in: [17], expect: 1 }],
     }),
     ex({
-      id: 'streak', chapter: 6, source: 'Project 2: Coin Flip Streaks',
+      id: 'streak', chapter: 6, source: '项目 2：连续抛硬币',
       title: '最长连续相同', fn: 'longestStreak', params: ['a'],
       desc: '给定由 0/1 组成的列表，返回最长的一段连续相同数字的长度。空列表返回 0。',
       hint: '用 cur 记当前连续长度，best 记历史最大；遇到和前一个不同就把 cur 重置为 1。',
@@ -226,7 +226,7 @@
       ],
     }),
     ex({
-      id: 'anagram', chapter: 8, source: 'Practice Program: Anagram Check',
+      id: 'anagram', chapter: 8, source: '练习程序：变位词判断',
       title: '变位词判断', fn: 'isAnagram', params: ['a', 'b'],
       desc: '若两个字符串由相同字符以不同顺序组成，返回 1，否则返回 0。',
       hint: '先用 dict 统计 a 的每个字符次数，再遍历 b 逐次减 1，出现负数就不是变位词。',

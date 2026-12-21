@@ -13,7 +13,7 @@
     {
       id: 'pay',
       chapter: '第 2 章 变量与表达式',
-      section: '原书 2.12 节 Choosing mnemonic variable names',
+      section: '原书 2.12 节 选用便于记忆的变量名',
       page: 'p.27',
       tag: '变量命名',
       title: '同一件事，三种名字，为什么第二种最好？',
@@ -35,7 +35,7 @@ print(pay)`,
     {
       id: 'comment',
       chapter: '第 2 章 变量与表达式',
-      section: '原书 2.11 节 Comments',
+      section: '原书 2.11 节 注释',
       page: 'p.26–27',
       tag: '注释',
       title: '写给未来的自己看的小纸条',
@@ -54,7 +54,7 @@ print(v)`,
     {
       id: 'count',
       chapter: '第 5 章 迭代',
-      section: '原书 5.6 节 Loop patterns · counting',
+      section: '原书 5.6 节 循环模式 · 计数',
       page: 'p.63–64',
       tag: '计数模式',
       title: '循环里没用到 itervar，它却决定了循环次数',
@@ -75,7 +75,7 @@ print('Count: ', count)`,
     {
       id: 'total',
       chapter: '第 5 章 迭代',
-      section: '原书 5.6 节 Loop patterns · summing',
+      section: '原书 5.6 节 循环模式 · 求和',
       page: 'p.64',
       tag: '求和模式',
       title: '只改一行，就从「数几个」变成「加起来」',
@@ -95,7 +95,7 @@ print('Total: ', total)`,
     {
       id: 'largest',
       chapter: '第 5 章 迭代',
-      section: '原书 5.6 节 Loop patterns · maximum',
+      section: '原书 5.6 节 循环模式 · 最大值',
       page: 'p.65',
       tag: '最大值模式',
       title: '用 None 当「还没见过数」的记号',
@@ -117,7 +117,7 @@ print('Maximum: ', largest)`,
     {
       id: 'strwhile',
       chapter: '第 6 章 字符串',
-      section: '原书 6.3 节 Traversal through a string with a loop',
+      section: '原书 6.3 节 用循环遍历字符串',
       page: 'p.70–71',
       tag: '字符串遍历',
       title: '用「手指头」一个字母一个字母指着读',
@@ -140,7 +140,7 @@ while index < len(fruit):
     {
       id: 'strfor',
       chapter: '第 6 章 字符串',
-      section: '原书 6.3 节 for loop traversal',
+      section: '原书 6.3 节 用 for 循环遍历',
       page: 'p.71',
       tag: 'for 版遍历',
       title: '同一件事，更短的写法',
@@ -202,7 +202,7 @@ print(numbers)`,
     {
       id: 'listupd',
       chapter: '第 8 章 列表',
-      section: '原书 8.3 节 Traversing and updating a list',
+      section: '原书 8.3 节 遍历并更新列表',
       page: 'p.95',
       tag: '遍历更新',
       title: '想改列表里的值，就得抓住下标',
@@ -222,7 +222,7 @@ print(numbers)`,
     {
       id: 'hist',
       chapter: '第 9 章 字典',
-      section: '原书 9.1 节 Dictionary as a set of counters',
+      section: '原书 9.1 节 用字典当计数器',
       page: 'p.113–114',
       tag: '字典直方图',
       title: '四行代码统计每个字母出现几次',
@@ -243,7 +243,7 @@ print(d)`,
     },
   ];
 
-  const ATTRIBUTION = '例题改编自 Charles R. Severance《Python for Everybody》（py4e.com）· 授权 CC BY-NC-SA 3.0 · 保留署名、非商业、相同方式共享';
+  const ATTRIBUTION = '例题译自 Charles R. Severance《Python 人人学》（py4e.com）· 授权 CC BY-NC-SA 3.0 · 保留署名、非商业、相同方式共享';
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -320,7 +320,7 @@ print(d)`,
     return `<div class="book">
       <div class="bk-top">
         <div>
-          <span class="guide-kicker">📚 教材例题精讲 · Python for Everybody</span>
+          <span class="guide-kicker">📚 教材例题精讲 · Python 人人学</span>
           <div class="bk-attr">${ATTRIBUTION}</div>
         </div>
         <span class="bk-count">${bk.step + 1} / ${EXAMPLES.length}</span>

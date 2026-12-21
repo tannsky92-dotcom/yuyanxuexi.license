@@ -28,7 +28,10 @@ check('47 个编程项目', pCount === 47, pCount);
 check('40 条拓展思路', iCount === 40, iCount);
 check('统计对象一致', D.STATS.questions === qCount && D.STATS.programs === pCount && D.STATS.answered === aCount);
 check('题号在章内连续', D.CHAPTERS.every(c => c.questions.every((q, i) => q.n === i + 1)));
-check('每题都有中文章节名', D.CHAPTERS.every(c => c.zh && c.zh !== c.title));
+check('每题都有中文章节名', D.CHAPTERS.every(c => c.zh && /[\u4e00-\u9fa5]/.test(c.zh)));
+check('题目已全中文（答案允许纯代码）', D.CHAPTERS.every(c => c.questions.every(q =>
+  /[\u4e00-\u9fa5]/.test(q.q) && q.a && q.a.trim())));
+check('项目说明已全中文', D.CHAPTERS.every(c => c.programs.every(p => /[\u4e00-\u9fa5]/.test(p.desc))));
 check('每个项目都有中文名和硬件讲解', D.CHAPTERS.every(c => c.programs.every(p => p.zh && p.hw)));
 
 /* 署名 */
@@ -56,7 +59,7 @@ check('可运行模式渲染', V.render(st).includes('abEditor'));
 st.autoBank.shown['1-1'] = true; st.autoBank.mode = 'questions';
 check('答案展开渲染', V.render(st).includes('官方答案'));
 st.autoBank.chapter = '9';
-check('章节筛选渲染', V.render(st).includes('CH 9'));
+check('章节筛选渲染', V.render(st).includes('第 9 章'));
 
 console.log(`\n自动化题库：${pass} / ${total} 通过`);
 process.exit(pass === total ? 0 : 1);
