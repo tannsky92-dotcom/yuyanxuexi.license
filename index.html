@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>软硬融合的机器语言学习平台</title>
 <link rel="stylesheet" href="styles/main.css">
+<link rel="stylesheet" href="styles/routes.css">
 <link rel="stylesheet" href="styles/hardware.css">
 <link rel="stylesheet" href="styles/guide.css">
 <link rel="stylesheet" href="styles/embed.css">
@@ -17,17 +18,22 @@
 <header class="topbar">
   <div class="brand">
     <div class="mark">硬</div>
-    <div><b>软硬融合的机器语言学习平台</b><span>RV32I · 28 条指令 · 单步可见</span></div>
+    <div><b>软硬融合的机器语言学习平台</b><span>三条独立路线 · RV32I / 嵌入式 MCU / 语言题库</span></div>
   </div>
   <nav class="tabs" id="topTabs">
-    <button class="tab on" data-view="guide">🌱 机器语言入门</button>
+    <button class="tab on" data-view="routes">🧭 学习路线</button>
+    <span class="nav-sep">RV32I 路线</span>
+    <button class="tab" data-view="guide">🌱 机器语言入门</button>
+    <button class="tab" data-view="lab">🔬 学习实验室</button>
+    <button class="tab" data-view="hardware">🔧 硬件图解</button>
+    <span class="nav-sep">嵌入式路线</span>
     <button class="tab" data-view="embedGuide">🔌 嵌入式入门</button>
-    <button class="tab" data-view="lang">🧩 语言格式对照</button>
+    <button class="tab" data-view="embedLab">🎛️ 嵌入式实验台</button>
+    <span class="nav-sep">语言与题库</span>
+    <button class="tab" data-view="lang">🧩 语言对照</button>
     <button class="tab" data-view="book">📚 教材例题</button>
     <button class="tab" data-view="autoBank">📝 自动化题库</button>
     <button class="tab" data-view="codelab">💻 编程题库</button>
-    <button class="tab" data-view="lab">🔬 学习实验室</button>
-    <button class="tab" data-view="hardware">🔧 硬件图解</button>
     <button class="tab" data-view="report">📊 学习报告</button>
   </nav>
   <div class="topright">
@@ -55,6 +61,7 @@
 <script src="src/auto-bank-data.js"></script>
 <script src="src/auto-bank-runnable.js"></script>
 <script src="src/auto-bank.js"></script>
+<script src="src/routes.js"></script>
 <script src="src/app.js"></script>
 </body>
 </html>

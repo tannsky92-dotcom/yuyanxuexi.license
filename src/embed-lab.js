@@ -30,7 +30,7 @@
     return `
       <div class="guide" style="max-width:1100px">
         <div class="guide-head">
-          <span class="guide-kicker">🔌 嵌入式实验台 · STM32 模拟</span>
+          <span class="guide-kicker">🔌 嵌入式实验台 · STM32（ARM Cortex-M）外设模拟</span>
           <button class="guide-skip" id="elBack">← 返回引导</button>
         </div>
         <div class="e-lab-grid">
@@ -110,7 +110,8 @@
             ✅ 用<b>代码</b>改变了引脚的高低电平 → 灯亮/灭<br>
             ✅ 用<b>PWM</b>（快速开关）调出了中间的亮度<br>
             ✅ 让芯片<b>读温度</b>、<b>做判断</b>、再<b>控制风扇</b>——这就是"算法调控硬件"<br>
-            <span style="color:var(--orange)">真实项目只是把这几步重复很多次、加上中断和更复杂的算法。</span>
+            <span style="color:var(--orange)">真实项目只是把这几步重复很多次、加上中断和更复杂的算法。</span><br>
+            <span style="color:var(--sub);font-size:12.5px">架构边界：这里模拟的是 STM32（ARM Cortex-M 内核）的 GPIO / TIM / ADC 外设层与 HAL 风格 C 代码，<b>不加载也不执行 RV32I 指令</b>；RV32I 请走独立的「RISC-V 路线」。</span>
           </div>
         </div>
       </div>`;

@@ -9,9 +9,9 @@
 
   const steps = [
     {
-      kicker: '开场',
+      kicker: 'RV32I 路线 · 开场',
       title: '一行代码，怎么让一块铁片动起来？',
-      sub: '5 分钟走一遍 · 不需要任何基础',
+      sub: '以 RISC-V RV32I 指令集为例 · 5 分钟走一遍 · 不需要任何基础',
       visual: `
         <svg viewBox="0 0 720 300" class="g-svg">
           <defs><marker id="ga" markerWidth="10" markerHeight="10" refX="8" refY="3.2" orient="auto">
@@ -174,8 +174,8 @@
               ${i<4?`<text x="132" y="58" class="g-arrow-txt">→</text>`:''}
             </g>`).join('')}
         </svg>`,
-      body: `代码 → 纸条 → 0 和 1 → 算数 → 存结果。<br><br>没有别的了，就这么回事。<br>现在你可以去看动态演示，亲手一拍一拍点着玩。`,
-      cta: '进入实验室亲手试试 →',
+      body: `代码 → 纸条 → 0 和 1 → 算数 → 存结果。<br><br>没有别的了，就这么回事。<br>这里用的是 <b>RISC-V RV32I</b> 指令集；想学 STM32 / 51 的 GPIO、PWM、中断，请走独立的「嵌入式路线」。<br>现在先去看 RV32I 的动态演示，亲手一拍一拍点着玩。`,
+      cta: '进入 RV32I 实验室 →',
     },
   ];
 

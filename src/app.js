@@ -31,7 +31,7 @@
   };
 
   let state = {
-    view: 'guide',            // 默认进入零基础引导
+    view: 'routes',           // 默认进入学习路线总览（先分清架构，再选路线）
     guideStep: 0,
     embedStep: 0,
     embedLab: EMBED_LAB.defaultState(),
@@ -126,7 +126,12 @@
     render();
   }
 
-  /* ================= 视图：零基础引导（默认入口） ================= */
+  /* ================= 视图：学习路线总览（默认入口） ================= */
+  function viewRoutes() {
+    return APP_ROUTES.render();
+  }
+
+  /* ================= 视图：零基础引导（RV32I 路线） ================= */
   function viewGuide() {
     const steps = GUIDE.steps;
     const i = state.guideStep;
@@ -152,7 +157,7 @@
             </div>
           </div>
         </div>
-        <div class="guide-foot">每一页只讲一件事 · 先讲人话，再给专业名字</div>
+        <div class="guide-foot">RV32I 路线 · 每一页只讲一件事 · 先讲人话，再给专业名字 · 与 STM32/51 嵌入式路线独立</div>
       </div>`;
   }
 
@@ -181,7 +186,7 @@
             </div>
           </div>
         </div>
-        <div class="guide-foot">从身边电器讲起 · 先讲人话，再给专业名字</div>
+        <div class="guide-foot">嵌入式 MCU 路线（51 / STM32 / ARM Cortex-M）· 从身边电器讲起 · 不涉及 RV32I 指令</div>
       </div>`;
   }
 
@@ -434,7 +439,7 @@
         <button class="btn" id="hwBack">← 回退</button>
         <button class="btn p" id="hwStep">单步执行 →</button>
       </div>
-      <div class="card"><h2>${state.hwLayer==='board'?'① 整机图解 · 从你熟悉的东西讲起':state.hwLayer==='datapath'?'② 数据通路 · 跟着绿色箭头走':'③ 五级流水 · 像洗衣服一样流水线'}
+      <div class="card"><h2>${state.hwLayer==='board'?'① 整机图解 · RV32I 从你熟悉的东西讲起':state.hwLayer==='datapath'?'② 数据通路 · RV32I 跟着绿色箭头走':'③ 五级流水 · RV32I 像洗衣服一样流水线'}
         <span class="tag">${cur?cur.stage+' 阶段 · '+esc(cur.mn):'等待开始'}</span></h2>
         <div class="body">${panel}</div>
       </div>
@@ -445,6 +450,7 @@
             : state.hwLayer==='datapath'
             ? '一条指令分 5 拍走完：取工单(IF) → 看懂它(ID) → 算一算(EX) → 存取货(MEM) → 记结果(WB)。绿色路径就是这一拍真实走过的路。'
             : '五级流水像洗衣服的流水线：同一时刻，第 1 件在取指、第 2 件在译码、第 3 件在执行……不用等一件洗完才放下一件，所以快。'}
+          <br><span style="color:var(--orange);font-size:12px">适用范围：RISC-V RV32I 指令集与通用 CPU 组成原理；STM32 / 51 的外设与寄存器请切到「嵌入式路线」。</span>
         </div>
       </div>
     </div>
@@ -461,7 +467,7 @@
     return `<div class="wrap">
       <div class="grid" style="grid-template-columns:1fr 1fr">
         <div class="col">
-          <div class="card"><h2>本周学习报告 <span class="tag">第 6 周</span></h2><div class="body">
+          <div class="card"><h2>本周学习报告 · RV32I 路线 <span class="tag">第 6 周</span></h2><div class="body">
             <div class="stats">
               <div class="stat"><span>掌握度</span><b>62<em>%</em></b></div>
               <div class="stat"><span>完成指令</span><b>21<em>/28</em></b></div>
@@ -507,7 +513,8 @@
 
   /* ---------- 渲染 ---------- */
   function render() {
-    app.innerHTML = state.view==='guide' ? viewGuide()
+    app.innerHTML = state.view==='routes' ? viewRoutes()
+      : state.view==='guide' ? viewGuide()
       : state.view==='embedGuide' ? viewEmbedGuide()
       : state.view==='embedLab' ? viewEmbedLab()
       : state.view==='lang' ? viewLang()
@@ -521,6 +528,8 @@
   }
 
   function bind() {
+    // 路线总览里的入口按钮
+    app.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{ state.view=b.dataset.view; render(); });
     // 顶部标签
     document.getElementById('topTabs').onclick = e => {
       const b = e.target.closest('.tab'); if (!b) return;

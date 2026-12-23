@@ -10,9 +10,9 @@
 
   const steps = [
     {
-      kicker: '开场',
+      kicker: '嵌入式 MCU 路线 · 开场',
       title: '你身边，藏着好几台"小电脑"',
-      sub: '5 分钟认识嵌入式 · 不需要任何基础',
+      sub: '51（8051）与 STM32（ARM Cortex-M）· 5 分钟认识嵌入式 · 不需要任何基础',
       visual: `
         <svg viewBox="0 0 720 250" class="e-svg">
           ${[
@@ -62,29 +62,31 @@
       cta: '它有很多型号，先认识两个 →',
     },
     {
-      kicker: '第 2 步 / 共 10 步',
-      title: '51 单片机：学车用的"教练车"',
-      sub: '经典、简单、资料多',
+      kicker: '第 2 步 / 共 10 步 · 嵌入式路线',
+      title: '51 与 STM32：两套不同的芯片体系',
+      sub: '经典 8051 体系 vs ARM Cortex-M 内核',
       visual: `
         <svg viewBox="0 0 720 240" class="e-svg">
           <g transform="translate(70,35)">
             <rect x="0" y="0" width="260" height="170" rx="14" fill="#fffdf6" stroke="#d8cfae" stroke-width="2"/>
-            <text x="130" y="42" text-anchor="middle" class="e-t">51 单片机</text>
-            <text x="130" y="72" text-anchor="middle" class="e-s">像教练车 · 老式但好学</text>
-            <text x="30" y="108" class="e-s">✓ 结构最简单，适合第一次摸</text>
-            <text x="30" y="136" class="e-s">✓ 教程最多，坏了也好查</text>
-            <text x="30" y="164" class="e-s">△ 速度慢、功能少（8 位）</text>
+            <text x="130" y="38" text-anchor="middle" class="e-t">51 单片机</text>
+            <text x="130" y="66" text-anchor="middle" class="e-s">经典 8051 体系 · 8 位</text>
+            <text x="30" y="100" class="e-s">✓ 结构最简单，适合第一次摸</text>
+            <text x="30" y="128" class="e-s">✓ 指令集：8051</text>
+            <text x="30" y="156" class="e-s">△ 速度慢、功能少</text>
           </g>
           <g transform="translate(390,35)">
             <rect x="0" y="0" width="260" height="170" rx="14" fill="#f3faf6" stroke="#a9cdb9" stroke-width="2"/>
-            <text x="130" y="42" text-anchor="middle" class="e-t">STM32</text>
-            <text x="130" y="72" text-anchor="middle" class="e-s">像现代家用车 · 主力款</text>
-            <text x="30" y="108" class="e-s">✓ 快、省电、接口多（32 位）</text>
-            <text x="30" y="136" class="e-s">✓ 真实产品里大量使用</text>
-            <text x="30" y="164" class="e-s">△ 一开始配置稍复杂</text>
+            <text x="130" y="38" text-anchor="middle" class="e-t">STM32</text>
+            <text x="130" y="66" text-anchor="middle" class="e-s">ST 出品 · 内核为 ARM Cortex-M</text>
+            <text x="30" y="100" class="e-s">✓ 快、省电、接口多（32 位）</text>
+            <text x="30" y="128" class="e-s">✓ 指令集：ARM Thumb</text>
+            <text x="30" y="156" class="e-s">△ 一开始配置稍复杂</text>
           </g>
         </svg>`,
-      body: `<b>51 单片机</b>是老牌入门款，像学车先开教练车：慢、简单、资料一大堆，适合第一次摸硬件。<br><br><b>STM32</b>是现代主力款，像家用车：快、省电、接口多，无人机、手环、家电里都在用。<br><br>先开教练车懂原理，再换家用车做项目——这条路最顺。`,
+      body: `<b>51 单片机</b>基于经典 <b>8051 体系</b>，像学车先开教练车：慢、简单、资料多，适合第一次摸硬件。<br><br>
+        <b>STM32</b>是意法半导体（ST）的<b>微控制器产品系列</b>，内部采用 <b>ARM Cortex-M 内核</b>，执行 ARM Thumb 指令，像家用车：快、省电、接口多。<br><br>
+        <b>注意分清层次：</b>8051 与 ARM Cortex-M 是两套不同的处理器体系，STM32 只是用 Cortex-M 做的芯片系列；它们都<b>不执行 RV32I</b>。RV32I 属于 RISC-V 指令集路线，和本路线相互独立。`,
       cta: '那它怎么"碰"到真实电路？ →',
     },
     {
@@ -276,7 +278,7 @@
               ${i<4?`<text x="132" y="58" class="e-arrow-txt">→</text>`:''}
             </g>`).join('')}
         </svg>`,
-      body: `别的都是细节：<b>读 → 想 → 做 → 再看</b>，一直转下去。<br><br>51 还是 STM32，只是这台"小电脑"快不快、脚多不多。<br>现在去实验台，亲手点灯、调光、让风扇自己转起来。`,
+      body: `别的都是细节：<b>读 → 想 → 做 → 再看</b>，一直转下去。<br><br>51（8051）还是 STM32（ARM Cortex-M），只是这台"小电脑"用的体系不同、脚多不多；本路线聚焦外设控制，不涉及 RV32I 指令。<br>现在去实验台，亲手点灯、调光、让风扇自己转起来。`,
       cta: '进入嵌入式实验台 →',
     },
   ];
