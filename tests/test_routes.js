@@ -57,11 +57,14 @@ check('硬件图解标注 RV32I', /RV32I/.test(read('src/hardware.js')));
 check('硬件图解声明不适用 STM32/51', /不适用于 STM32 \/ 51/.test(read('src/hardware.js')));
 check('机器语言入门标注 RV32I 路线', /RV32I 路线/.test(read('src/guide.js')));
 
-/* 顶栏不得用 RV32I 概括全平台 */
+/* 顶栏 12 项导航与架构边界 */
 const index = read('index.html');
-check('顶栏改为三条独立路线', /三条独立路线/.test(index) && !/RV32I · 28 条指令/.test(index));
-check('导航按路线分组', (index.match(/class="nav-sep"/g) || []).length === 3);
-check('导航含路线总览与嵌入式实验台', /data-view="routes"/.test(index) && /data-view="embedLab"/.test(index));
+const NAV = ['home','basics','cbase','asm','rv32i','cpu','embed','lab','quiz','codelab','report','extra'];
+check('顶栏不再用 RV32I 概括全平台', /12 个学习模块/.test(index) && !/RV32I · 28 条指令/.test(index));
+check('12 项导航完整', NAV.every(v => new RegExp('data-view="' + v + '"').test(index)));
+check('导航恰为 12 项', (index.match(/class="tab[" ]/g) || []).length === 12);
+check('Python 自动化与教材例题保留在拓展学习', /data-view="extra"/.test(index) && /autoBank/.test(read('src/extra.js')) && /BOOK_EXAMPLES/.test(read('src/extra.js')));
+check('总览含 12 个模块入口', NAV.every(v => new RegExp('view: \'' + v + '\'').test(read('src/routes.js'))));
 
 console.log(`\n学习路线边界：${pass} / ${total} 通过`);
 process.exit(pass === total ? 0 : 1);

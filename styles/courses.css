@@ -1,0 +1,147 @@
+/* =========================================================================
+ * courses.css —— 学习首页、零基础课程、统一实验框架、分级题库、拓展学习
+ * ========================================================================= */
+
+/* ---------- 学习首页 ---------- */
+.home-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;}
+.home-stats div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-width:120px;}
+.home-stats span{display:block;font-size:11.5px;color:var(--sub);}
+.home-stats b{display:block;font-size:20px;color:var(--green);margin-top:2px;}
+.home-mods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.home-mod{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:12px;padding:12px 14px;cursor:pointer;font-family:inherit;transition:.16s;}
+.home-mod:hover{border-color:var(--green);box-shadow:0 4px 14px rgba(29,78,216,.09);transform:translateY(-1px);}
+.home-mod .home-ico{font-size:22px;flex:none;}
+.home-mod b{display:block;font-size:13.5px;color:var(--ink);}
+.home-mod i{display:block;font-size:11.5px;color:var(--sub);font-style:normal;margin-top:3px;line-height:1.5;}
+.home-mod .home-go{margin-left:auto;color:var(--green);font-weight:700;}
+.rt-legacy{margin-top:8px;}
+
+/* ---------- 零基础课程 ---------- */
+.crs-head{margin-bottom:16px;}
+.crs-head h1{font-size:22px;margin:6px 0;}
+.crs-head p{font-size:12.5px;color:var(--sub);line-height:1.8;}
+.crs-grid{display:grid;grid-template-columns:260px 1fr;gap:14px;align-items:start;}
+.crs-side .body{padding:8px;}
+.crs-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;
+  border:1px solid transparent;background:transparent;border-radius:8px;padding:10px 11px;cursor:pointer;font-family:inherit;}
+.crs-item:hover{background:#f5f8ff;}
+.crs-item.on{background:var(--green-soft);border-color:#bfd3fb;}
+.crs-item b{font-size:12.5px;color:var(--ink);}
+.crs-progress{margin-top:12px;padding:10px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);}
+.crs-progress b{color:var(--green);}
+.crs-stepper{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:16px;}
+.crs-step{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 4px;cursor:pointer;
+  font-family:inherit;font-size:11.5px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:5px;}
+.crs-step i{width:21px;height:21px;border-radius:50%;background:#eef2f8;color:var(--sub);display:grid;place-items:center;font-style:normal;font-weight:700;}
+.crs-step.on{border-color:var(--green);background:var(--green-soft);color:var(--green-d);font-weight:700;}
+.crs-step.on i{background:var(--green);color:#fff;}
+.crs-step.ok i{background:var(--success);color:#fff;}
+.crs-stage h3{font-size:16px;margin-bottom:10px;color:var(--ink);}
+.crs-text{font-size:13.5px;line-height:2;color:#26344d;}
+.course-svg{width:100%;max-width:620px;height:auto;border:1px solid var(--line);border-radius:10px;background:#fafcff;display:block;margin:8px 0;}
+.course-note{font-size:12px;color:var(--sub);margin-top:6px;}
+.course-code{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px 16px;font-family:var(--mono);
+  font-size:12.5px;line-height:1.75;overflow:auto;margin:10px 0;}
+.course-run{display:flex;align-items:center;gap:12px;margin-bottom:8px;}
+.course-out{font-family:var(--mono);font-size:12.5px;color:var(--success);white-space:pre-wrap;}
+.course-q{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:10px;}
+.course-q b{font-size:13px;font-weight:600;}
+.course-opts{display:flex;flex-direction:column;gap:6px;margin-top:10px;}
+.course-opt{text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 11px;
+  cursor:pointer;font-family:inherit;font-size:12.5px;color:var(--ink);}
+.course-opt:hover{border-color:var(--green);}
+.course-opt.ok{border-color:var(--success);background:var(--success-soft);color:var(--success);font-weight:700;}
+.course-opt.bad{border-color:#e11d48;background:#ffe4e6;color:#be123c;}
+.course-qres{margin-top:9px;font-size:12.5px;line-height:1.8;color:var(--ink);}
+.course-actions{display:flex;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);}
+.bin-widget{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px;padding:14px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;}
+.bin-bit{width:38px;height:44px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;
+  font-family:var(--mono);font-size:17px;font-weight:700;color:var(--sub);}
+.bin-bit.on{background:var(--green);border-color:var(--green-d);color:#fff;}
+.bin-val{font-size:20px;color:var(--success);font-weight:800;}
+
+/* ---------- 统一实验框架 ---------- */
+.lab-frame .lab-grid{display:grid;grid-template-columns:290px 1fr 380px;gap:12px;align-items:stretch;}
+.lab-left .body h4{font-size:12px;color:var(--green-d);margin:12px 0 5px;}
+.lab-left .body h4:first-child{margin-top:0;}
+.lab-left .body p,.lab-left .body li{font-size:12.5px;line-height:1.75;color:#2a3852;}
+.lab-left .body ul{padding-left:18px;}
+.lab-conn{background:var(--orange-soft);border-left:3px solid var(--orange);padding:8px 10px;border-radius:0 7px 7px 0;}
+.course-q.compact{padding:9px 10px;}
+.course-q.compact b{display:block;font-size:11px;color:var(--sub);margin-bottom:4px;}
+.lab-center .body{padding:6px;display:flex;align-items:center;justify-content:center;background:#f1f5f9;}
+.stm-board{width:100%;height:auto;display:block;}
+.lab-editor{width:100%;min-height:300px;resize:vertical;background:#0f172a;color:#e2e8f0;border:1px solid #334155;
+  border-radius:9px;padding:11px 12px;font-family:var(--mono);font-size:12.5px;line-height:1.7;}
+.lab-pininfo{margin-top:10px;padding:10px 12px;background:#f8fafc;border:1px solid var(--line);border-radius:9px;
+  font-size:12px;line-height:1.8;color:#2a3852;max-height:220px;overflow:auto;white-space:pre-wrap;}
+.lab-pininfo code{font-family:var(--mono);font-size:11.5px;display:block;color:var(--green-d);margin-top:6px;}
+.lab-bottom{display:grid;grid-template-columns:1.25fr 1fr 0.9fr;gap:12px;margin-top:12px;}
+.lab-bottom .card{max-height:250px;}
+.lab-log{font-family:var(--mono);font-size:11.5px;line-height:1.85;padding:3px 0;border-bottom:1px solid #f1f4f9;display:flex;gap:8px;}
+.lab-log span{color:#9aa7bd;min-width:24px;text-align:right;}
+.lab-log.err{color:#be123c;}
+.lab-log.sys{color:var(--sub);}
+.lab-regs{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px;}
+.lab-regs th{text-align:left;color:var(--sub);font-weight:500;padding:4px 5px;border-bottom:1px solid var(--line);}
+.lab-regs td{padding:4px 5px;border-bottom:1px solid #f1f4f9;}
+.lab-result{font-size:12.5px;padding:5px 0;border-bottom:1px solid #f1f4f9;}
+.lab-result b{color:var(--sub);font-weight:500;}
+.led-on{color:var(--success);font-weight:700;}
+.led-off{color:var(--sub);}
+.lab-status{margin-top:8px;font-size:12px;color:var(--sub);}
+.lab-status.error{color:#be123c;font-weight:700;}
+.lab-status.done,.lab-status.paused{color:var(--orange);}
+.lab-wire{font-size:12px;margin-top:8px;color:var(--success);}
+.lab-wire .err{color:#be123c;}
+.lab-dim{color:var(--sub);font-size:12px;}
+
+/* ---------- 分级题库 ---------- */
+.bank-head h1{font-size:22px;margin:6px 0;}
+.bank-head p{font-size:12.5px;color:var(--sub);}
+.bank-cats{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:14px 0;}
+.bank-cat{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:9px;
+  padding:9px 10px;cursor:pointer;font-family:inherit;text-align:left;}
+.bank-cat b{width:22px;height:22px;border-radius:6px;background:var(--green-soft);color:var(--green-d);display:grid;place-items:center;font-size:12px;}
+.bank-cat span{font-size:11.5px;color:var(--ink);}
+.bank-cat i{margin-left:auto;font-style:normal;font-size:10.5px;color:var(--sub);}
+.bank-cat.on{border-color:var(--green);background:var(--green-soft);}
+.bank-grid{display:grid;grid-template-columns:340px 1fr;gap:14px;align-items:start;}
+.bank-list .body{padding:8px;max-height:560px;}
+.bank-qitem{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;background:transparent;
+  border:1px solid transparent;border-radius:8px;padding:8px 9px;cursor:pointer;font-family:inherit;}
+.bank-qitem span{font-family:var(--mono);font-size:10.5px;color:var(--green);min-width:36px;}
+.bank-qitem b{font-size:12px;font-weight:500;color:var(--ink);line-height:1.6;}
+.bank-qitem.on{background:var(--green-soft);border-color:#bfd3fb;}
+.bank-qitem .bad{font-style:normal;font-size:10px;background:#ffe4e6;color:#be123c;border-radius:4px;padding:1px 5px;}
+.bank-stem{font-size:14px;line-height:1.9;font-weight:600;padding:4px 0 12px;}
+.bank-opts{display:flex;flex-direction:column;gap:7px;}
+.bank-opt{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:13px;cursor:pointer;}
+.bank-opt:hover{border-color:var(--green);}
+.bank-fill input{width:100%;max-width:420px;}
+.bank-actions{display:flex;align-items:center;gap:10px;margin-top:14px;}
+.bank-res{margin-top:14px;padding:11px 13px;border-radius:9px;font-size:13px;line-height:1.8;}
+.bank-res.ok{background:var(--success-soft);color:var(--success);}
+.bank-res.bad{background:#fff1f2;color:#be123c;}
+.bank-exp{margin-top:6px;color:var(--ink);font-size:12.5px;}
+
+/* ---------- 拓展学习 ---------- */
+.extra-head h1{font-size:21px;margin:6px 0;}
+.extra-head p{font-size:12.5px;color:var(--sub);line-height:1.8;}
+.extra-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;}
+.extra-tab{border:1px solid var(--line);background:#fff;border-radius:9px;padding:8px 13px;cursor:pointer;
+  font-family:inherit;font-size:12.5px;color:var(--sub);}
+.extra-tab.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;}
+
+/* ---------- 响应式 ---------- */
+@media(max-width:1200px){
+  .home-mods{grid-template-columns:repeat(3,1fr);}
+  .lab-frame .lab-grid,.lab-bottom,.bank-grid,.crs-grid{grid-template-columns:1fr;}
+  .bank-cats{grid-template-columns:repeat(4,1fr);}
+  .crs-stepper{grid-template-columns:repeat(3,1fr);}
+}
+@media(max-width:700px){
+  .home-mods{grid-template-columns:1fr 1fr;}
+  .bank-cats{grid-template-columns:1fr 1fr;}
+}

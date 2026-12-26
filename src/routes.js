@@ -90,7 +90,48 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  function render() {
+  /* 12 项学习导航：与前台顶部导航一一对应 */
+  const HOME_MODULES = [
+    { view: 'home', icon: '🏠', name: '学习首页', desc: '总览架构路线、真实学习进度与十二个学习模块' },
+    { view: 'basics', icon: '🧮', name: '计算机基础', desc: '二进制、寄存器、内存、总线与地址的零基础课程' },
+    { view: 'cbase', icon: '🔤', name: 'C语言基础', desc: '变量、类型、条件、循环与函数，代码可真实运行' },
+    { view: 'asm', icon: '📜', name: '汇编与机器语言', desc: '人话 → 助记符 → 01 机器码，理解翻译过程' },
+    { view: 'rv32i', icon: '⚙️', name: 'RV32I 指令学习', desc: '28 条 RISC-V 基础整数指令、汇编与机器码互转' },
+    { view: 'cpu', icon: '🧠', name: 'CPU 工作原理', desc: 'IF/ID/EX/MEM/WB 逐拍数据通路与硬件图解' },
+    { view: 'embed', icon: '🔌', name: '嵌入式开发', desc: '51 与 STM32（Cortex-M）体系、GPIO、PWM、中断' },
+    { view: 'lab', icon: '🧪', name: '交互式硬件实验室', desc: '统一实验框架：STM32F103C8T6 代码驱动硬件' },
+    { view: 'quiz', icon: '📝', name: '分级题库', desc: 'A–L 十二类分级题、十种题型、详细解析与错题本' },
+    { view: 'codelab', icon: '💻', name: '综合编程实验', desc: '四语言写代码、编译、跑测试用例与硬件解释' },
+    { view: 'report', icon: '📊', name: '学习报告', desc: '由真实学习记录计算的掌握度、答题与实验统计' },
+    { view: 'extra', icon: '📚', name: '拓展学习', desc: '语言对照、Python 教材例题与 262 题自动化题库' },
+  ];
+
+  function renderHome(store) {
+    const m = store && store.MLP_STORE ? store.MLP_STORE.masteryDetail((store.MLP_COURSES ? store.MLP_COURSES.COURSES.length : 8), (store.MLP_LAB ? store.MLP_LAB.EXPERIMENTS.length : 2)) : null;
+    const stats = m ? `<div class="home-stats">
+        <div><span>真实掌握度</span><b>${m.overall}%</b></div>
+        <div><span>已完成课程</span><b>${m.doneCourses}/${m.totalCourses}</b></div>
+        <div><span>答题记录</span><b>${m.rightAns}/${m.totalAns}</b></div>
+        <div><span>已完成实验</span><b>${m.doneExp}/${m.totalExperiments}</b></div>
+        <div><span>连续学习</span><b>${store.MLP_STORE.streak()} 天</b></div>
+      </div>` : '';
+    const modules = HOME_MODULES.map(x => `<button class="home-mod" data-view="${x.view}">
+      <span class="home-ico">${x.icon}</span><span><b>${x.name}</b><i>${x.desc}</i></span><span class="home-go">→</span>
+    </button>`).join('');
+    return `<div class="routes">
+      <div class="rt-top">
+        <span class="guide-kicker">🏠 学习首页 · 软硬融合的机器语言学习平台</span>
+        <h1>从开关与 0/1 出发，分别走通 RISC-V 与 STM32</h1>
+        <p class="rt-lead">RV32I 是 RISC-V 的指令集规范；STM32 是采用 ARM Cortex-M 内核的芯片系列；51 是经典 8051 体系。<br>
+          它们处在<b>不同层次</b>，各自有各自的指令与硬件模型，不能把 RV32I 指令直接搬到 STM32 或 51 上仿真。</p>
+        ${stats}
+      </div>
+      <div class="home-mods">${modules}</div>
+      ${legacySections()}
+    </div>`;
+  }
+
+  function legacySections() {
     const conceptRows = CONCEPTS.map(c => `<tr>
       <td><b>${esc(c.term)}</b></td>
       <td><span class="rt-layer">${esc(c.layer)}</span></td>
@@ -116,7 +157,7 @@
       <button class="rt-entry" data-view="${r.entry}">${esc(r.entryText)}</button>
     </div>`).join('');
 
-    return `<div class="routes">
+    return `<div class="rt-legacy">
       <div class="rt-top">
         <span class="guide-kicker">🧭 学习路线总览 · 先分清架构，再开始学</span>
         <h1>三条独立路线，不混用指令集</h1>
@@ -143,7 +184,10 @@
     </div>`;
   }
 
-  const API = { CONCEPTS, ROUTES, render };
+  function render() { return renderHome(null); }
+
+  const API = { CONCEPTS, ROUTES, HOME_MODULES, render, renderHome };
+
   root.APP_ROUTES = API;
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
 })(typeof window !== 'undefined' ? window : globalThis);
