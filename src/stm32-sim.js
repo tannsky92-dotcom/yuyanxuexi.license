@@ -126,7 +126,8 @@
     GPIOA_CRL: 0x40010800, GPIOA_CRH: 0x40010804, GPIOA_IDR: 0x40010808, GPIOA_ODR: 0x4001080C,
     GPIOB_CRL: 0x40010C00, GPIOB_CRH: 0x40010C04, GPIOB_IDR: 0x40010C08, GPIOB_ODR: 0x40010C0C,
     GPIOC_CRL: 0x40011000, GPIOC_CRH: 0x40011004, GPIOC_IDR: 0x40011008, GPIOC_ODR: 0x4001100C,
-    EXTI_IMR: 0x40010400, EXTI_PR: 0x40010414, AFIO_EXTICR1: 0x40010008,
+    EXTI_IMR: 0x40010400, EXTI_RTSR: 0x40010408, EXTI_FTSR: 0x4001040C,
+    EXTI_PR: 0x40010414, AFIO_EXTICR1: 0x40010008,
     TIM2_CR1: 0x40000000, TIM2_CCMR1: 0x40000018, TIM2_CCER: 0x40000020,
     TIM2_CNT: 0x40000024, TIM2_PSC: 0x40000028, TIM2_ARR: 0x4000002C, TIM2_CCR1: 0x40000034,
     USART1_SR: 0x40013800, USART1_DR: 0x40013804, USART1_BRR: 0x40013808, USART1_CR1: 0x4001380C,
@@ -142,30 +143,68 @@
       GPIOA_CRL: 0x44444444, GPIOA_CRH: 0x44444444, GPIOA_IDR: 0, GPIOA_ODR: 0,
       GPIOB_CRL: 0x44444444, GPIOB_CRH: 0x44444444, GPIOB_IDR: 0, GPIOB_ODR: 0,
       GPIOC_CRL: 0x44444444, GPIOC_CRH: 0x44444444, GPIOC_IDR: 0, GPIOC_ODR: 0,
-      EXTI_IMR: 0, EXTI_PR: 0, AFIO_EXTICR1: 0,
+      EXTI_IMR: 0, EXTI_RTSR: 0, EXTI_FTSR: 0, EXTI_PR: 0, AFIO_EXTICR1: 0,
       TIM2_CR1: 0, TIM2_CCMR1: 0, TIM2_CCER: 0, TIM2_CNT: 0, TIM2_PSC: 0, TIM2_ARR: 0xFFFFFFFF, TIM2_CCR1: 0,
       USART1_SR: 0x40, USART1_DR: 0, USART1_BRR: 0, USART1_CR1: 0,
     };
   }
 
-  /* 把源码整理成带原始行号的可执行语句列表 */
+  /* 把源码整理成带原始行号与控制流跳转的可执行语句列表
+   * 支持 main 中的 if/else 条件分支、while(1) 主循环，以及 EXTI0_IRQHandler 中断服务程序 */
   function parseCode(code) {
-    const out = [];
-    let loop = false, loopStart = null;
-    const src = String(code || '').split('\n');
-    src.forEach((raw, idx) => {
-      let s = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/, '').trim();
-      if (!s || s.startsWith('#')) return;
-      if (/^(int\s+main\s*\(|void\s+[A-Za-z_]\w*\s*\(|GPIO_InitTypeDef|TIM_HandleTypeDef|UART_HandleTypeDef)/.test(s)) return;
+    const out = [], isr = [], ifStack = [], clean = [];
+    let section = 'main', loop = false, loopStart = null, isrBrace = 0;
+    String(code || '').split('\n').forEach((raw, idx) => {
+      const s = raw.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/, '').trim();
+      if (s && !s.startsWith('#')) clean.push({ line: idx + 1, text: s });
+    });
+    for (let i = 0; i < clean.length; i++) {
+      const { line, text: s } = clean[i];
+      const next = clean[i + 1] ? clean[i + 1].text : '';
+      if (/^void\s+EXTI0_IRQHandler\s*\(\s*(void)?\s*\)\s*\{?$/i.test(s)) { section = 'isr'; isrBrace = (s.match(/\{/g) || []).length; continue; }
+      if (/^(int\s+main\s*\(|void\s+[A-Za-z_]\w*\s*\(|GPIO_InitTypeDef|TIM_HandleTypeDef|UART_HandleTypeDef)/.test(s)) continue;
+      const target = section === 'isr' ? isr : out;
+      if (section === 'isr') {
+        isrBrace += (s.match(/\{/g) || []).length - (s.match(/\}/g) || []).length;
+        if (isrBrace <= 0) { section = 'main'; continue; }
+      }
       if (/^(while\s*\(\s*1\s*\)|for\s*\(\s*;\s*;\s*\))/.test(s)) {
         loop = true;
-        if (loopStart === null) loopStart = out.length;
-        return;
+        if (section === 'main' && loopStart === null) loopStart = out.length;
+        continue;
       }
-      if (s === '{' || s === '}') return;
-      out.push({ line: idx + 1, text: s });
+      let m;
+      if ((m = s.match(/^if\s*\((.+)\)\s*\{?$/i))) {
+        const stmt = { line, text: s, kind: 'if', cond: m[1].trim(), elseJump: -1, endJump: -1 };
+        target.push(stmt);
+        ifStack.push(stmt);
+        stmt.target = target;
+        continue;
+      }
+      if (/^\}\s*else\s*\{?$/i.test(s) || /^else\s*\{?$/i.test(s)) {
+        const marker = { line, text: s, kind: 'else', endJump: -1 };
+        const top = ifStack[ifStack.length - 1];
+        target.push(marker);
+        if (top) { top.elseJump = target.length; top.elseMarker = marker; }
+        continue;
+      }
+      if (s === '}') {
+        if (ifStack.length && !/^else\b/i.test(next)) {
+          const top = ifStack.pop();
+          top.endJump = target.length;
+          if (top.elseMarker) top.elseMarker.endJump = target.length;
+        }
+        continue;
+      }
+      if (s === '{') continue;
+      target.push({ line, text: s });
+    }
+    ifStack.forEach(st => {
+      const len = (st.target || out).length;
+      if (st.endJump < 0) st.endJump = len;
+      if (st.elseMarker && st.elseMarker.endJump < 0) st.elseMarker.endJump = len;
     });
-    return { statements: out, loop, loopStart };
+    return { statements: out, loop, loopStart, isr };
   }
 
   function crlValue(mode, cnf, speed) {
@@ -221,6 +260,7 @@
       this.statements = p.statements;
       this.loop = p.loop;
       this.loopStart = p.loopStart;
+      this.isr = { statements: p.isr, pc: 0 };
       this.reset();
     }
 
@@ -232,6 +272,12 @@
       this.steps = 0;
       this.timeMs = 0;
       this.tx = [];
+      this.rx = '';
+      this.vars = {};
+      this.irqEnabled = false;
+      this.pendingIrq = false;
+      this.inIsr = false;
+      this.isr.pc = 0;
       this.error = null;
       this.pending = { port: null, pinMask: 0, mode: 'input', pull: 'NOPULL', speed: 'LOW' };
       this._log('sys', `复位完成：${this.profile.boardName} 恢复默认状态；RCC 外设时钟全关、GPIO 为浮空输入，${this.profile.onboardLed.pin} 板载 LED 熄灭；3.3V 电源指示灯常亮（不受代码控制）`);
@@ -260,9 +306,28 @@
       const p = PIN_MAP[pinId];
       if (!p || !PORT_BASE[p.port]) return false;
       const idr = p.port + '_IDR';
+      const oldLevel = (this.regs[idr] >> p.bit) & 1;
+      const newLevel = level ? 1 : 0;
       if (level) this.regs[idr] |= (1 << p.bit);
       else this.regs[idr] &= ~(1 << p.bit);
-      this._log('in', `${pinId} 输入电平注入为 ${level ? '高(1)' : '低(0)'}（${idr} bit${p.bit}）`);
+      this._log('in', `${pinId} 输入电平注入为 ${newLevel ? '高(1)' : '低(0)'}（${idr} bit${p.bit}）`);
+      /* EXTI0 线固定映射 PA0：检测边沿并按 EXTI_IMR/RTSR/FTSR 置位 EXTI_PR */
+      if (pinId === 'PA0' && oldLevel !== newLevel && (this.regs.EXTI_IMR & 1)) {
+        const rising = newLevel === 1;
+        const hit = rising ? (this.regs.EXTI_RTSR & 1) : (this.regs.EXTI_FTSR & 1);
+        if (hit) {
+          this.regs.EXTI_PR |= 1;
+          this.pendingIrq = this.irqEnabled;
+          this._log('irq', `PA0 ${rising ? '上升沿' : '下降沿'}触发 EXTI0：EXTI_PR bit0 置位；${this.pendingIrq ? 'NVIC 已使能，等待执行 EXTI0_IRQHandler' : 'NVIC 未使能（HAL_NVIC_EnableIRQ），仅挂起标志'}`);
+        }
+      }
+      return true;
+    }
+
+    /* 向 USART1 接收缓冲注入字符，供 HAL_UART_Receive 读取 */
+    setRx(text) {
+      this.rx = String(text == null ? '' : text);
+      this._log('in', `USART1_RX(PA10) 收到字符「${this.rx}」`);
       return true;
     }
 
@@ -288,9 +353,31 @@
       return { port, mask };
     }
 
-    /* 执行一条语句；返回 {ok, line, text, note} */
+    /* 执行一条语句；返回 {ok, line, text, note, isr, done} */
     step() {
       if (this.status === 'error') return { ok: false, error: this.error };
+      /* 中断优先：只要 EXTI_PR 挂起且已定义 ISR，就先执行中断服务程序 */
+      if (!this.inIsr && this.pendingIrq && this.isr.statements.length) {
+        this.inIsr = true;
+        this.isr.pc = 0;
+        this._log('irq', 'EXTI0 中断响应：进入 EXTI0_IRQHandler');
+      }
+      if (this.inIsr) {
+        if (this.isr.pc >= this.isr.statements.length) {
+          this.inIsr = false;
+          this.pendingIrq = false;
+          this.regs.EXTI_PR &= ~1;
+          if (this.status === 'running') this.status = 'done';
+          this._log('irq', 'EXTI0 中断返回：清除 EXTI_PR bit0');
+          return { ok: true, isrDone: true };
+        }
+        const st = this.isr.statements[this.isr.pc++];
+        const r = this._execStmt(st, true);
+        if (r.jump !== null && r.jump !== undefined) this.isr.pc = r.jump;
+        this._log(r.ok ? 'ok' : 'err', '[ISR] ' + (r.ok ? r.note : r.error), st.line);
+        if (!r.ok) { this.status = 'error'; this.error = r.error; }
+        return { ok: r.ok, line: st.line, text: st.text, note: r.note, error: r.error, isr: true };
+      }
       if (this.pc >= this.statements.length) {
         if (this.loop && this.loopStart !== null && this.loopStart < this.statements.length) {
           this.pc = this.loopStart; // 只循环 while(1) 循环体，初始化语句只执行一次
@@ -300,20 +387,30 @@
           return { ok: true, done: true };
         }
       }
-      const st = this.statements[this.pc];
-      this.pc++;
+      const st = this.statements[this.pc++];
+      const r = this._execStmt(st, false);
+      if (r.jump !== null && r.jump !== undefined) this.pc = r.jump;
+      this._log(r.ok ? 'ok' : 'err', r.ok ? r.note : r.error, st.line);
+      if (r.ok) { if (this.status === 'idle' || this.status === 'running') this.status = 'running'; }
+      else { this.status = 'error'; this.error = r.error; }
+      return { ok: r.ok, line: st.line, text: st.text, note: r.note, error: r.error };
+    }
+
+    /* 执行单条（含 if/else 控制流）语句，主程序与 ISR 共用 */
+    _execStmt(st, isr) {
       this.steps++;
-      try {
-        const note = this._exec(st.text, st.line);
-        this._log('ok', note, st.line);
-        if (this.status === 'idle' || this.status === 'running') this.status = 'running';
-        return { ok: true, line: st.line, text: st.text, note };
-      } catch (e) {
-        this.status = 'error';
-        this.error = e.message;
-        this._log('err', e.message, st.line);
-        return { ok: false, line: st.line, error: e.message };
+      const end = isr ? this.isr.statements.length : this.statements.length;
+      if (st.kind === 'else') return { ok: true, jump: st.endJump >= 0 ? st.endJump : end, note: 'if 分支已执行，跳过 else' };
+      if (st.kind === 'if') {
+        let cond;
+        try { cond = this._evalCond(st.cond, st.line); }
+        catch (e) { return { ok: false, error: e.message }; }
+        const jump = cond ? null : (st.elseJump >= 0 ? st.elseJump : (st.endJump >= 0 ? st.endJump : end));
+        const note = `条件「${st.cond}」为 ${cond ? '真' : '假'} → ${cond ? '进入 if 分支' : '转入 else 或跳过'}`;
+        return { ok: true, jump, note };
       }
+      try { return { ok: true, note: this._exec(st.text, st.line) }; }
+      catch (e) { return { ok: false, error: e.message }; }
     }
 
     /* 连续执行到指定步数（供测试与批量运行） */
@@ -322,15 +419,63 @@
       this.status = 'running';
       for (let i = 0; i < limit; i++) {
         if (this.status === 'error' || this.status === 'done') break;
-        this.step();
+        const r = this.step();
+        if (r.done || r.isrDone) continue;
       }
       if (this.status === 'running') this.status = 'paused';
+      return this.hardware();
+    }
+
+    /* 中断注入后执行完 ISR；由真实按钮事件调用，不直接改 LED */
+    runIsr() {
+      let guard = 0;
+      while (this.pendingIrq && guard++ < 60) {
+        const r = this.step();
+        if (!r.ok) break;
+      }
+      return this.hardware();
+    }
+
+    /* 输入变化后让 while(1) 主循环再执行一遍（真实读取 IDR 再写 ODR） */
+    pollLoop(maxSteps) {
+      if (this.status === 'error' || !this.loop || this.loopStart === null || this.loopStart >= this.statements.length) return this.hardware();
+      const before = this.steps;
+      this.pc = this.loopStart;
+      this.status = 'running';
+      let guard = 0;
+      while (this.pc < this.statements.length && guard++ < (maxSteps || 60)) {
+        const r = this.step();
+        if (!r.ok || r.done || r.isrDone) break;
+      }
+      if (this.status === 'running') this.status = 'done';
+      this._log('sys', `主循环响应输入：重新执行 ${this.steps - before} 条代码`);
       return this.hardware();
     }
 
     pause() {
       if (this.status === 'running') { this.status = 'paused'; this._log('sys', '已暂停执行'); }
       return this.status;
+    }
+
+    _evalCond(cond, line) {
+      const norm = String(cond || '').replace(/\s+/g, ' ').trim();
+      let m;
+      if ((m = norm.match(/^HAL_GPIO_ReadPin\s*\(\s*(GPIO[A-C])\s*,\s*GPIO_PIN_(\d+)\s*\)\s*(==|!=)\s*(GPIO_PIN_(?:SET|RESET)|[01])$/i))) {
+        const val = (this.regs[m[1].toUpperCase() + '_IDR'] >> Number(m[2])) & 1;
+        const exp = /SET$/i.test(m[4]) ? 1 : /RESET$/i.test(m[4]) ? 0 : Number(m[4]);
+        return m[3] === '==' ? val === exp : val !== exp;
+      }
+      if ((m = norm.match(/^(\w+)\s*(==|!=)\s*(GPIO_PIN_(?:SET|RESET)|\d+)$/i))) {
+        const val = (this.vars[m[1]] || 0) | 0;
+        const exp = /SET$/i.test(m[3]) ? 1 : /RESET$/i.test(m[3]) ? 0 : Number(m[3]);
+        return m[2] === '==' ? val === exp : val !== exp;
+      }
+      if ((m = norm.match(/^EXTI_GetITStatus\s*\(\s*EXTI_Line0\s*\)\s*(==|!=)\s*(SET|RESET)$/i))) {
+        const val = (this.regs.EXTI_PR & 1) ? 1 : 0;
+        const exp = m[2].toUpperCase() === 'SET' ? 1 : 0;
+        return m[1] === '==' ? val === exp : val !== exp;
+      }
+      throw new Error(`第 ${line} 行错误：本教学仿真暂不支持条件「${norm}」；支持 HAL_GPIO_ReadPin(...) == GPIO_PIN_SET/RESET、变量 == 0/1、EXTI_GetITStatus(EXTI_Line0) == SET。`);
     }
 
     _exec(s, line) {
@@ -341,6 +486,10 @@
         const who = m[1].toUpperCase();
         this.regs.RCC_APB2ENR |= (1 << RCC_PORT_BIT[who]);
         return `使能 ${who} 时钟：RCC_APB2ENR = ${hx(this.regs.RCC_APB2ENR)}`;
+      }
+      if (/^__HAL_RCC_AFIO_CLK_ENABLE\s*\(\s*\)\s*;?$/i.test(s)) {
+        this.regs.RCC_APB2ENR |= 1; // AFIOEN
+        return `使能 AFIO 时钟：RCC_APB2ENR = ${hx(this.regs.RCC_APB2ENR)}`;
       }
       if (/^__HAL_RCC_TIM2_CLK_ENABLE\s*\(\s*\)\s*;?$/i.test(s)) {
         this.regs.RCC_APB1ENR |= 1;
@@ -384,17 +533,30 @@
         return `配置 ${changed.join(',')} 模式 ${this.decodePinMode(port, Number(changed[0].replace(/\D/g, '')))}（CRL/CRH 写入 0x${cfg.toString(16)}）`;
       }
 
-      /* 4. HAL_GPIO_WritePin */
-      if ((m = s.match(/^HAL_GPIO_WritePin\s*\(\s*(GPIO[A-C])\s*,\s*([^,]+?)\s*,\s*GPIO_PIN_(SET|RESET)\s*\)\s*;?$/i))) {
+      /* 4. 变量赋值（0/1 或 GPIO_PIN_SET/RESET） */
+      if ((m = s.match(/^(\w+)\s*=\s*(GPIO_PIN_(?:SET|RESET)|[01])\s*;?$/i))) {
+        this.vars[m[1]] = /SET$/i.test(m[2]) ? 1 : /RESET$/i.test(m[2]) ? 0 : Number(m[2]);
+        return `变量 ${m[1]} = ${this.vars[m[1]]}`;
+      }
+
+      /* 5. HAL_GPIO_WritePin（支持 GPIO_PIN_SET/RESET 与 btn ? ... : ... 三元表达式） */
+      if ((m = s.match(/^HAL_GPIO_WritePin\s*\(\s*(GPIO[A-C])\s*,\s*([^,]+?)\s*,\s*(.+?)\s*\)\s*;?$/i))) {
         const { port, mask } = this._parsePortPin(m[1], m[2], line);
         this._requireClock(port, line);
+        const expr = m[3].trim();
+        let set;
+        const tm = expr.match(/^(\w+)\s*\?\s*GPIO_PIN_(SET|RESET)\s*:\s*GPIO_PIN_(SET|RESET)$/i);
+        if (tm) set = (this.vars[tm[1]] || 0) ? (tm[2].toUpperCase() === 'SET') : (tm[3].toUpperCase() === 'SET');
+        else if (/^GPIO_PIN_SET$/i.test(expr)) set = true;
+        else if (/^GPIO_PIN_RESET$/i.test(expr)) set = false;
+        else throw new Error(`第 ${line} 行错误：无法识别写引脚电平「${expr}」；支持 GPIO_PIN_SET / GPIO_PIN_RESET 或 btn ? GPIO_PIN_RESET : GPIO_PIN_SET。`);
         const bit = Math.round(Math.log2(mask));
         const mode = decodePinMode(this.regs, port, bit);
         if (!/输出/.test(mode)) throw new Error(`第 ${line} 行错误：${port}${bit} 当前为「${mode}」，须先配置为输出模式`);
         const odr = port + '_ODR';
-        if (m[3].toUpperCase() === 'SET') this.regs[odr] |= mask;
+        if (set) this.regs[odr] |= mask;
         else this.regs[odr] &= ~mask;
-        return `写 ${port}${bit} = ${m[3].toUpperCase() === 'SET' ? '1（高电平）' : '0（低电平）'}：${odr} = ${hx(this.regs[odr])}`;
+        return `写 ${port}${bit} = ${set ? '1（高电平）' : '0（低电平）'}：${odr} = ${hx(this.regs[odr])}`;
       }
 
       /* 5. HAL_GPIO_TogglePin */
@@ -419,18 +581,31 @@
         return `读 ${port} 输入：${idr} = ${hx(this.regs[idr])} → ${m[1]} = ${v}`;
       }
 
-      /* 7. HAL_Delay */
+      /* 7. HAL_Delay（若 TIM2 正在计数，同步推进 TIM2_CNT） */
       if ((m = s.match(/^HAL_Delay\s*\(\s*(\d+)\s*\)\s*;?$/i))) {
         const ms = Number(m[1]);
         this.timeMs += ms;
-        return `延时 ${ms} ms（虚拟时间累计 ${this.timeMs} ms）`;
+        let timerNote = '';
+        if ((this.regs.TIM2_CR1 & 1) && this.regs.TIM2_ARR > 0 && this.regs.TIM2_ARR !== 0xFFFFFFFF) {
+          this.regs.TIM2_CNT = (this.regs.TIM2_CNT + ms) % (this.regs.TIM2_ARR + 1);
+          timerNote = `；TIM2_CNT = ${this.regs.TIM2_CNT} / ARR = ${this.regs.TIM2_ARR}`;
+        }
+        return `延时 ${ms} ms（虚拟时间累计 ${this.timeMs} ms${timerNote}）`;
       }
 
-      /* 8. TIM2 PWM 教学配置 */
+      /* 8. TIM2 定时器 / PWM 教学配置 */
       if (/^htim2\.Instance\s*=\s*TIM2\s*;?$/i.test(s)) return '选择定时器 TIM2';
       if ((m = s.match(/^htim2\.Init\.Prescaler\s*=\s*(\d+)\s*;?$/i))) { this.regs.TIM2_PSC = Number(m[1]); return `TIM2_PSC = ${m[1]}`; }
       if ((m = s.match(/^htim2\.Init\.Period\s*=\s*(\d+)\s*;?$/i))) { this.regs.TIM2_ARR = Number(m[1]); return `TIM2_ARR = ${m[1]}`; }
-      if (/^HAL_TIM_PWM_Init\s*\(\s*&htim2\s*\)\s*;?$/i.test(s)) { this.regs.TIM2_CR1 = 0; return 'TIM2 初始化完成'; }
+      if (/^HAL_TIM_PWM_Init\s*\(\s*&htim2\s*\)\s*;?$/i.test(s) || /^HAL_TIM_Base_Init\s*\(\s*&htim2\s*\)\s*;?$/i.test(s)) { this.regs.TIM2_CR1 = 0; return 'TIM2 初始化完成'; }
+      if (/^HAL_TIM_Base_Start\s*\(\s*&htim2\s*\)\s*;?$/i.test(s)) {
+        if (!(this.regs.RCC_APB1ENR & 1)) throw new Error(`第 ${line} 行错误：TIM2 时钟未使能，请先调用 __HAL_RCC_TIM2_CLK_ENABLE()`);
+        this.regs.TIM2_CR1 |= 1;
+        this.regs.TIM2_CNT = 0;
+        return `TIM2 启动计数：TIM2_CR1 = ${hx(this.regs.TIM2_CR1)}，TIM2_CNT = 0`;
+      }
+      if (/^HAL_TIM_Base_Stop\s*\(\s*&htim2\s*\)\s*;?$/i.test(s)) { this.regs.TIM2_CR1 &= ~1; return 'TIM2 停止计数'; }
+      if ((m = s.match(/^__HAL_TIM_SET_COUNTER\s*\(\s*&htim2\s*,\s*(\d+)\s*\)\s*;?$/i))) { this.regs.TIM2_CNT = Number(m[1]); return `TIM2_CNT = ${m[1]}`; }
       if (/^HAL_TIM_PWM_Start\s*\(\s*&htim2\s*,\s*TIM_CHANNEL_1\s*\)\s*;?$/i.test(s)) {
         this.regs.TIM2_CCER |= 1;
         this.regs.TIM2_CR1 |= 1;
@@ -441,7 +616,7 @@
         return `TIM2_CCR1 = ${m[1]}，占空比 ${this.pwmDuty()}%`;
       }
 
-      /* 9. USART1 发送 */
+      /* 9. USART1 发送与接收 */
       if ((m = s.match(/^HAL_UART_Transmit\s*\(\s*&huart1\s*,\s*\(?uint8_t\s*\*?\)?\s*"([^"]*)"\s*,\s*\d+\s*,\s*\d+\s*\)\s*;?$/i))) {
         this._requireClock('USART1', line);
         this.regs.USART1_CR1 |= (1 << 3); // TE
@@ -449,9 +624,37 @@
         this.tx.push(m[1]);
         return `USART1_TX(PA9) 发送："${m[1]}"`;
       }
+      if (/^HAL_UART_Receive\s*\(\s*&huart1\s*,\s*\(?uint8_t\s*\*?\)?\s*\w+\s*,\s*\d+\s*,\s*\d+\s*\)\s*;?$/i.test(s)) {
+        this._requireClock('USART1', line);
+        this.regs.USART1_CR1 |= (1 << 2); // RE
+        const ch = this.rx ? this.rx[0] : '';
+        this.regs.USART1_DR = ch ? ch.charCodeAt(0) : 0;
+        this.vars.rxBuf = this.regs.USART1_DR;
+        return `USART1_RX(PA10) 读取："${ch || '（无输入）'}"，USART1_DR = ${hx(this.regs.USART1_DR)}`;
+      }
+
+      /* 10. EXTI0 外部中断教学配置 */
+      if ((m = s.match(/^HAL_GPIO_EXTI_IT_Config\s*\(\s*(GPIO[A-C])\s*,\s*GPIO_PIN_(\d+)\s*,\s*EXTI_TRIGGER_(RISING|FALLING)\s*\)\s*;?$/i))) {
+        const port = m[1].toUpperCase(), bit = Number(m[2]);
+        if (port !== 'GPIOA' || bit !== 0) throw new Error(`第 ${line} 行错误：教学仿真仅支持 PA0 → EXTI0 线，请使用 HAL_GPIO_EXTI_IT_Config(GPIOA, GPIO_PIN_0, ...)`);
+        this._requireClock('GPIOA', line);
+        this.regs.AFIO_EXTICR1 = (this.regs.AFIO_EXTICR1 & ~0xF) | 0; // EXTI0 ← PA0
+        this.regs.EXTI_IMR |= 1;
+        if (m[3].toUpperCase() === 'RISING') this.regs.EXTI_RTSR |= 1;
+        else this.regs.EXTI_FTSR |= 1;
+        return `配置 PA0 → EXTI0（${m[3].toUpperCase() === 'RISING' ? '上升沿' : '下降沿'}触发）：EXTI_IMR = ${hx(this.regs.EXTI_IMR)}`;
+      }
+      if (/^HAL_NVIC_EnableIRQ\s*\(\s*EXTI0_IRQn\s*\)\s*;?$/i.test(s)) {
+        this.irqEnabled = true;
+        return 'NVIC 使能 EXTI0_IRQn（允许中断进入 EXTI0_IRQHandler）';
+      }
+      if (/^HAL_GPIO_EXTI_ClearITPendingBit\s*\(\s*GPIO_PIN_0\s*\)\s*;?$/i.test(s)) {
+        this.regs.EXTI_PR &= ~1;
+        return `清除 EXTI_PR bit0：EXTI_PR = ${hx(this.regs.EXTI_PR)}`;
+      }
 
       /* 未支持语句：必须明确报错，不允许静默忽略 */
-      throw new Error(`第 ${line} 行错误：本教学仿真暂不支持语句「${s}」。支持 RCC 时钟使能、GPIO 初始化/写/读/翻转、HAL_Delay、TIM2 PWM 与 USART1 发送。`);
+      throw new Error(`第 ${line} 行错误：本教学仿真暂不支持语句「${s}」。支持 RCC 时钟使能、GPIO 初始化/写/读/翻转、if/else 条件、变量赋值、HAL_Delay、TIM2 定时/PWM、USART1 收发与 EXTI0 外部中断。`);
     }
 
     decodePinMode(port, bit) { return decodePinMode(this.regs, port, bit); }
@@ -487,6 +690,7 @@
       const extOn = !!(extConnected && extPin && extPin.clock && /输出/.test(extPin.mode) && extPin.level === extSpec.activeLevel);
       return {
         chip: CHIP,
+        regs: { ...r },
         profile: prof,
         powerOn: true,                       // 3.3V 电源灯常亮，与用户代码无关
         pins: Object.fromEntries(PINS.map(p => [p.id, pin(p.id)])),
@@ -497,6 +701,12 @@
         ledPA5: extSpec.pin === 'PA5' ? extOn : false,
         pwmDuty: (this.regs.TIM2_CR1 & 1) ? this.pwmDuty() : 0,
         tx: this.tx.slice(),
+        rx: this.rx,
+        vars: { ...this.vars },
+        exti: {
+          enabled: !!(r.EXTI_IMR & 1), rising: !!(r.EXTI_RTSR & 1), falling: !!(r.EXTI_FTSR & 1),
+          pending: !!(r.EXTI_PR & 1), nvic: this.irqEnabled, hasIsr: this.isr.statements.length > 0,
+        },
         timeMs: this.timeMs,
         status: this.status,
       };
@@ -527,6 +737,62 @@
           : `${id} 是普通 GPIO / 扩展排针，默认没有接板载 LED；改动它不会影响 ${prof.onboardLed.pin} 板载 LED。如需外接 LED 必须由板卡配置表明确创建电路。`;
       }
       return { ...p, registers: regs, code, plain, activeHint: id === prof.onboardLed.pin ? prof.onboardLed.hint : '', connection: id === prof.onboardLed.pin ? prof.onboardLed.connection : '' };
+    }
+
+    /* 按实验目标检查当前寄存器与接线（给出具体错误原因，不用假结果） */
+    checkExperiment(expId) {
+      const errs = [], ok = [], h = this.hardware(), r = this.regs;
+      const clk = (port, bit) => this._clockEnabled(port) ? ok.push(`${port} 时钟已使能（RCC_APB2ENR bit${bit}）`) : errs.push(`${port} 时钟未使能：执行 HAL_RCC_${port}_CLK_ENABLE()`);
+      if (expId === 'stm32-led') return this.checkWiring();
+      if (expId === 'stm32-button') {
+        clk('GPIOA', 2); clk('GPIOC', 4);
+        if (!/输入/.test(h.pins.PA0.mode)) errs.push('PA0 须配置为输入模式（GPIO_MODE_INPUT）');
+        else ok.push(`PA0 输入模式：${h.pins.PA0.mode}，当前电平 ${h.pins.PA0.level}`);
+        if (!/输出/.test(h.pins.PC13.mode)) errs.push('PC13 须配置为输出模式以驱动板载 LED');
+        else ok.push(`PC13 输出模式：${h.pins.PC13.mode}，板载 LED ${h.led.on ? '亮' : '灭'}`);
+        if (!this.wiring.pa0Button) errs.push('PA0 按键未接入虚拟电路');
+        else ok.push('PA0 用户按键已接入（按下为高电平，松开为低电平）');
+      } else if (expId === 'stm32-timer' || expId === 'stm32-pwm') {
+        if (!(r.RCC_APB1ENR & 1)) errs.push('TIM2 时钟未使能：执行 __HAL_RCC_TIM2_CLK_ENABLE()');
+        else ok.push('TIM2 时钟已使能（RCC_APB1ENR bit0）');
+        if (r.TIM2_ARR === 0 || r.TIM2_ARR === 0xFFFFFFFF) errs.push('TIM2_ARR 未设置：请设置 htim2.Init.Period');
+        else ok.push(`TIM2 预分频 PSC=${r.TIM2_PSC}，自动重装载 ARR=${r.TIM2_ARR}`);
+        if (!(r.TIM2_CR1 & 1)) {
+          if (expId === 'stm32-timer' && r.TIM2_CNT > 0) ok.push(`TIM2 已启动并计数后停止，当前 TIM2_CNT=${r.TIM2_CNT}`);
+          else errs.push('TIM2 未启动：执行 HAL_TIM_Base_Start / HAL_TIM_PWM_Start');
+        } else ok.push(`TIM2 已启动，当前 TIM2_CNT=${r.TIM2_CNT}`);
+        if (expId === 'stm32-pwm') {
+          if (!(r.TIM2_CCER & 1)) errs.push('TIM2_CH1 输出未使能：执行 HAL_TIM_PWM_Start(&htim2, TIM_CHANNEL_1)');
+          else ok.push(`TIM2_CH1 PWM 占空比 = ${h.pwmDuty}%（CCR1=${r.TIM2_CCR1} / ARR=${r.TIM2_ARR}）`);
+        }
+      } else if (expId === 'stm32-uart') {
+        clk('USART1', 14);
+        if (!(r.USART1_CR1 & (1 << 3))) errs.push('USART1 发送器未使能：执行 HAL_UART_Transmit');
+        else ok.push(`USART1 发送已使能（TE=1，PA9/TX），已发送 ${h.tx.length} 段文本`);
+        if (!(r.USART1_CR1 & (1 << 2))) errs.push('USART1 接收器未使能：执行 HAL_UART_Receive');
+        else ok.push('USART1 接收已使能（RE=1，PA10/RX）');
+      } else if (expId === 'stm32-exti') {
+        clk('GPIOA', 2);
+        if (!(r.RCC_APB2ENR & 1)) errs.push('AFIO 时钟未使能：执行 __HAL_RCC_AFIO_CLK_ENABLE()');
+        else ok.push('AFIO 时钟已使能（RCC_APB2ENR bit0，EXTI0 映射 PA0）');
+        if (!(r.EXTI_IMR & 1)) errs.push('EXTI0 中断屏蔽未解除：执行 HAL_GPIO_EXTI_IT_Config(GPIOA, GPIO_PIN_0, ...)');
+        else ok.push(`EXTI0 已使能：${h.exti.rising ? '上升沿' : ''}${h.exti.rising && h.exti.falling ? ' / ' : ''}${h.exti.falling ? '下降沿' : ''}触发`);
+        if (!h.exti.nvic) errs.push('NVIC 未使能：执行 HAL_NVIC_EnableIRQ(EXTI0_IRQn)');
+        else ok.push('NVIC 已使能 EXTI0_IRQn');
+        if (!h.exti.hasIsr) errs.push('未定义 void EXTI0_IRQHandler(void) 中断服务程序');
+        else ok.push('已定义 EXTI0_IRQHandler，中断触发后由真实代码执行');
+      }
+      return { ok: errs.length === 0, errors: errs, checks: ok };
+    }
+
+    /* 按占空比写入 TIM2_CCR1 寄存器（真实寄存器写入，不改假动画） */
+    setPwmDuty(pct) {
+      if (!(this.regs.RCC_APB1ENR & 1)) throw new Error('TIM2 时钟未使能，无法设置占空比');
+      if (!this.regs.TIM2_ARR || this.regs.TIM2_ARR === 0xFFFFFFFF) throw new Error('TIM2_ARR 未设置，无法计算 CCR1');
+      const v = Math.max(0, Math.min(100, Number(pct) || 0));
+      this.regs.TIM2_CCR1 = Math.round(v / 100 * this.regs.TIM2_ARR);
+      this._log('ok', `设置 TIM2_CCR1 = ${this.regs.TIM2_CCR1}（占空比 ${this.pwmDuty()}%）`);
+      return this.hardware();
     }
 
     /* 按当前板卡配置表检查接线与配置（给出具体错误原因） */

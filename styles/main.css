@@ -178,7 +178,7 @@ table.regs tr.zero td{color:#a6afa8;}
   .topbar{position:sticky;top:0;z-index:30;background:var(--panel);}
   #app{height:auto;overflow:visible;}
   .stats{grid-template-columns:1fr 1fr;}
-  .toolbar{gap:6px;padding:8px 10px;}
+  .toolbar{gap:6px;padding:8px 10px;scroll-margin-top:140px;}
   .btn{padding:6px 10px;font-size:12px;}
   .topright{margin-left:auto;}
 }

@@ -37,14 +37,21 @@
     const profileId = saved.settings && saved.settings.boardProfile || STM32_SIM.DEFAULT_PROFILE;
     const profile = STM32_SIM.BOARD_PROFILES[profileId] || STM32_SIM.BOARD_PROFILES[STM32_SIM.DEFAULT_PROFILE];
     // 仅当保存的代码明确属于当前板卡配置时才恢复，避免旧板代码误套到新板
-    const code = saved.settings && saved.settings.boardProfile === profile.id
+    const ledCode = saved.settings && saved.settings.boardProfile === profile.id
       ? saved.codes['lab:stm32-led'] : profile.starterCode;
-    const stm = new STM32_SIM.STM32Sim(code, profile.id);
     if (!saved.settings || saved.settings.boardProfile !== profile.id) store.setSetting('boardProfile', profile.id);
-    const rvCode = saved.codes['lab:rv32i-add'] || 'addi t0, x0, 3\naddi t1, x0, 4\nadd t2, t0, t1\nsw t2, 0(sp)';
-    const rv = { code: rvCode };
-    rebuildRv32iLab(rv);
-    return { 'stm32-led': { code: stm.code, stm, selectedPin: '' }, 'rv32i-add': rv };
+    const labs = {};
+    MLP_LAB.EXPERIMENTS.forEach(exp => {
+      if (exp.sim === 'stm32') {
+        const code = exp.id === 'stm32-led' ? ledCode : (saved.codes['lab:' + exp.id] || exp.starterCode);
+        labs[exp.id] = { code, stm: new STM32_SIM.STM32Sim(code, profile.id), selectedPin: '' };
+      } else {
+        const ls = { code: saved.codes['lab:' + exp.id] || exp.starterCode || 'addi t0, x0, 3\naddi t1, x0, 4\nadd t2, t0, t1\nsw t2, 0(sp)' };
+        rebuildRv32iLab(ls);
+        labs[exp.id] = ls;
+      }
+    });
+    return labs;
   }
   function rebuildRv32iLab(ls) {
     try {
@@ -630,12 +637,16 @@
       stopLabTimer();
       state.labTimer = setInterval(() => {
         const r = ls.stm.step();
-        if (!r.ok || r.done || ls.stm.status === 'done') { stopLabTimer(); render(); }
-        else render();
+        if (!r.ok || r.done || ls.stm.status === 'done' || ls.stm.steps >= (exp.runSteps || 40)) {
+          stopLabTimer();
+          if (!r.ok) toast('执行错误：' + r.error);
+          else if (exp.controls && exp.controls.length) toast('初始化完成，可点击下方硬件交互控件');
+          render();
+        } else render();
       }, 180);
       store.recordExperiment(exp.id, { runs: 1, steps: ls.stm.steps, lastCode: ls.code });
       render();
-      toast('正在按代码执行，观察 PA5 与寄存器变化');
+      toast('正在按代码执行，观察引脚与寄存器变化');
     } else {
       const ls = currentLab();
       rebuildRv32iLab(ls);
@@ -808,18 +819,54 @@
     const selBoard = document.getElementById('boardProfileSel');
     if (selBoard) selBoard.onchange = e => {
       stopLabTimer();
-      const ls = currentLab();
-      const profile = ls.stm.loadProfile(e.target.value);
-      ls.code = ls.stm.code;
+      let profile = null;
+      Object.keys(state.labs).forEach(id => {
+        const ls = state.labs[id];
+        if (!ls.stm) return;
+        profile = ls.stm.loadProfile(e.target.value);
+        if (id === 'stm32-led') { ls.code = ls.stm.code; store.recordCode('lab:' + id, ls.code); }
+      });
       store.setSetting('boardProfile', profile.id);
-      store.recordCode('lab:stm32-led', ls.code);
       render();
       toast(`已切换板卡：${profile.boardName}；板载 LED=${profile.onboardLed.pin}`);
     };
     on('labRun', labRun); on('labStep', labStep); on('labReset', labReset);
+    const pa0Btn = document.getElementById('labPa0Toggle');
+    if (pa0Btn) pa0Btn.onclick = () => {
+      const stm = currentLab().stm;
+      const next = stm.hardware().pins.PA0.level ? 0 : 1;
+      stm.setInput('PA0', next);
+      stm.pollLoop(60);
+      render();
+      toast(`PA0 输入 ${next}（GPIOA_IDR bit0），主循环重新执行代码`);
+    };
+    const extiBtn = document.getElementById('labExtiEdge');
+    if (extiBtn) extiBtn.onclick = () => {
+      const stm = currentLab().stm;
+      stm.setInput('PA0', 0);
+      stm.setInput('PA0', 1);
+      stm.runIsr();
+      render();
+      toast('PA0 上升沿已触发 EXTI0 中断，ISR 已执行');
+    };
+    app.querySelectorAll('[data-stm-duty]').forEach(b => b.onclick = () => {
+      try { currentLab().stm.setPwmDuty(Number(b.dataset.stmDuty)); render(); toast(`已写 TIM2_CCR1，占空比 ${currentLab().stm.hardware().pwmDuty}%`); }
+      catch (e) { toast(e.message); }
+    });
+    const uartBtn = document.getElementById('labUartSend');
+    if (uartBtn) uartBtn.onclick = () => {
+      const inp = document.getElementById('labUartInput');
+      const ls = currentLab();
+      const ch = (inp && inp.value ? inp.value : 'A')[0];
+      ls.stm.load(ls.code);
+      ls.stm.setRx(ch);
+      ls.stm.runTo(30);
+      render();
+      toast(`USART1 收到「${ch}」，程序重新执行并按 rxBuf 回复`);
+    };
     on('labPause', () => { stopLabTimer(); const ls = currentLab(); if (ls.stm) ls.stm.pause(); render(); toast('已暂停'); });
     on('labCheckWire', () => {
-      const w = currentLab().stm.checkWiring();
+      const w = currentLab().stm.checkExperiment(state.labExp);
       const box = document.getElementById('labWireResult');
       if (box) box.innerHTML = w.ok
         ? '<span class="ok">✓ ' + w.checks.map(esc).join('；') + '</span>'

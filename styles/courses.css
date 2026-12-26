@@ -134,6 +134,12 @@
   font-family:inherit;font-size:12.5px;color:var(--sub);}
 .extra-tab.on{background:var(--green);border-color:var(--green);color:#fff;font-weight:700;}
 
+.lab-ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px 12px;
+  background:#f8fafc;border:1px solid var(--line);border-radius:9px;}
+.lab-ctrls .btn{font-size:12px;padding:6px 10px;}
+.lab-ctrls input{border:1px solid var(--line);border-radius:7px;padding:6px 9px;font-size:12.5px;
+  width:140px;font-family:inherit;background:#fff;color:var(--ink);}
+
 /* ---------- 响应式 ---------- */
 @media(max-width:1200px){
   .home-mods{grid-template-columns:repeat(3,1fr);}

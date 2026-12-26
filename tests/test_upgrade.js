@@ -43,8 +43,9 @@ check('填空判分支持大小写与空格归一', B.grade(blank, ' ' + blank.a
 check('题库渲染含错题本与筛选', B.render({ bankCat: 'A', bankType: 'all', bankLevel: 0 }, { wrong: ['A-01'], answers: [] }).includes('只看错题'));
 
 /* 统一实验框架 */
-check('统一框架含两个独立架构实验', L.EXPERIMENTS.length === 2 && L.EXPERIMENTS.some(e => e.sim === 'stm32') && L.EXPERIMENTS.some(e => e.sim === 'rv32i'));
-check('每个实验具备目标/讲解/连接/初始代码/思考题', L.EXPERIMENTS.every(e => e.goal && e.knowledge.length >= 3 && e.connection && e.question));
+check('统一框架含 STM32 与 RV32I 独立架构实验', L.EXPERIMENTS.length >= 7 && L.EXPERIMENTS.filter(e => e.sim === 'stm32').length >= 6 && L.EXPERIMENTS.some(e => e.sim === 'rv32i'));
+check('每个实验具备目标/讲解/连接/初始代码/思考题', L.EXPERIMENTS.every(e => e.goal && e.knowledge.length >= 3 && e.connection && e.question && (e.sim === 'rv32i' || e.starterCode)));
+check('STM32 实验覆盖 LED/按键/定时器/PWM/UART/EXTI', ['stm32-led','stm32-button','stm32-timer','stm32-pwm','stm32-uart','stm32-exti'].every(id => L.EXPERIMENTS.some(e => e.id === id)));
 const stmForSvg = new globalThis.STM32_SIM.STM32Sim();
 stmForSvg.runTo(30); // PC13 = 0 → 板载 LED 亮
 const boardHtml = L.boardSVG(stmForSvg.hardware());
